@@ -3036,13 +3036,14 @@
     }
     if (idx < 0) { toastMsg("당첨 항목이 이미 목록에 없습니다"); return; }
     if (state.slots.length <= CFG.minSlots) { toastMsg("최소 2개는 남겨야 합니다"); return; }
+    dropHold();
     state.slots.splice(idx, 1);
     invalidateIdle();
     renderSlots();
     saveHostState();
     publishState();
     toastMsg("방금 당첨을 빼고 다시 돌립니다");
-    setTimeout(() => { if (!run) hostSpin(); }, 260);
+    setTimeout(() => { if (!isBusy()) hostSpin(); }, 300);
   }
 
   /* ==================================================================== */
@@ -3417,7 +3418,7 @@
     stageHint.textContent = mode === "host"
       ? "참여자에게는 진행자 링크가 아닌 참여 링크를 보내주세요."
       : "";
-    setBusy(!!run);
+    setBusy(isBusy());
     updateShareUrls();
     renderRoster();
   }
@@ -3623,7 +3624,7 @@
     });
 
     window.addEventListener("keydown", (e) => {
-      if (e.code === "Space" && mode === "host" && !run) {
+      if (e.code === "Space" && mode === "host" && !isBusy()) {
         const tag = (document.activeElement && document.activeElement.tagName) || "";
         if (tag === "INPUT" || tag === "TEXTAREA") return;
         e.preventDefault();
