@@ -1356,6 +1356,7 @@
   let everConnected = false;
   let mqttFailed = false;
   let lastSubs = [];
+  let lastStateTs = 0;
 
   function topicOf(kind) { return CFG.prefix + "/" + room + "/" + kind; }
   function allTopics() {
@@ -1545,6 +1546,9 @@
 
     if (topic === topicOf("state")) {
       if (mode === "host") return;
+      // 늦게 도착한 예전 상태(재접속 시 재전송되는 retained 등)가 최신 상태를 덮지 않게
+      if (typeof msg.ts === "number" && msg.ts < lastStateTs) return;
+      if (typeof msg.ts === "number") lastStateTs = msg.ts;
       if (typeof msg.title === "string") {
         state.title = msg.title.slice(0, 40);
         if (roomTitleEl.value !== state.title) roomTitleEl.value = state.title;
@@ -1624,11 +1628,17 @@
     setTimeout(() => { if (!connected) setConnState("offline"); }, 9000);
   }
 
+  let stateBeat = 0;
   setInterval(() => {
     publishPresence();
     prunePeople();
     if (connected) setConnState("online");
     else if (!everConnected) setConnState(mqttFailed ? "offline" : "connecting");
+    // 진행자 상태를 주기적으로 다시 알려, QoS0 유실이나 늦은 참여자도 곧 맞춰지게
+    if (mode === "host" && connected) {
+      stateBeat = (stateBeat + 1) % 2;
+      if (stateBeat === 0) publishState();
+    }
   }, 5000);
 
   document.addEventListener("visibilitychange", () => {
