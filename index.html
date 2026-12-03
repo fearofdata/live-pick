@@ -3163,7 +3163,7 @@
 
   function currentEditingIdx() {
     if (mode === "host") return editing ? editing.idx : null;
-    if (remoteEdit && Date.now() - remoteEdit.at < 25000) return remoteEdit.idx;
+    if (remoteEdit && Date.now() - remoteEdit.at < 4000) return remoteEdit.idx;
     return null;
   }
 
@@ -3194,8 +3194,8 @@
     playWriteSound();
     clearTimeout(editClearTimer);
     editClearTimer = setTimeout(() => {
-      if (editing && Date.now() - editing.at >= 19900) clearEditing();
-    }, 20000);
+      if (editing && Date.now() - editing.at >= 1400) clearEditing();
+    }, 1500);
     if (!editBeat) {
       editBeat = setInterval(() => { if (editing) publishEdit(); }, 800);
     }
@@ -3225,7 +3225,7 @@
   }
 
   setInterval(() => {
-    if (mode !== "host" && remoteEdit && Date.now() - remoteEdit.at > 25000) {
+    if (mode !== "host" && remoteEdit && Date.now() - remoteEdit.at > 4000) {
       remoteEdit = null;
       paintEditing();
     }
