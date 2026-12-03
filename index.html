@@ -202,7 +202,7 @@
 
   /* 결과 배너 */
   .result{
-    margin:12px 0 4px;padding:12px 15px 13px;border-radius:16px;min-height:84px;
+    margin:0 0 10px;padding:10px 15px 11px;border-radius:16px;min-height:74px;
     background:linear-gradient(135deg,rgba(139,92,246,.14),rgba(34,211,238,.05));
     border:1px solid rgba(139,92,246,.28);
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;
@@ -483,12 +483,6 @@
         <span class="key-tip host-only">Space</span>
       </div>
 
-      <div class="canvas-wrap" id="stageWrap">
-        <canvas id="stage" role="img" aria-label="추첨 무대"></canvas>
-        <div class="canvas-edit-chip" id="editChip">✍️ 수정 중</div>
-        <div class="canvas-hint" id="canvasHint">진행자가 시작하면 이 화면도 똑같이 흘러갑니다</div>
-      </div>
-
       <div class="result" id="resultCard">
         <div class="result-top">
           <span class="rlabel" id="resultLabel">대기 중</span>
@@ -498,6 +492,12 @@
         <div class="result-actions">
           <button class="mini-btn" id="copyBtn" type="button" hidden>결과 복사</button>
         </div>
+      </div>
+
+      <div class="canvas-wrap" id="stageWrap">
+        <canvas id="stage" role="img" aria-label="추첨 무대"></canvas>
+        <div class="canvas-edit-chip" id="editChip">✍️ 수정 중</div>
+        <div class="canvas-hint" id="canvasHint">진행자가 시작하면 이 화면도 똑같이 흘러갑니다</div>
       </div>
 
       <div class="showtime">
@@ -1529,7 +1529,7 @@
 
     if (topic === topicOf("spin")) {
       if (mode === "host") return;      // 진행자가 방의 기준
-      if (run) return;                  // 이미 연출 중이면 무시
+      if (isBusy()) return;             // 이미 연출 중이면 무시
       if (msg.theme && themeInfo(msg.theme).id !== state.theme) {
         state.theme = themeInfo(msg.theme).id;
         renderThemeTabs();
@@ -2390,7 +2390,7 @@
         ctx.lineWidth = 1.5;
         ctx.stroke();
 
-        let off = 0;
+        let off = idle ? reel.r * 2 : 0;
         if (!idle) {
           const u = clamp(tMs / reel.lock, 0, 1);
           const ease = 1 - Math.pow(1 - u, 3);
@@ -2670,6 +2670,7 @@
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
           ctx.font = Math.round(Math.min(cw, ch) * 0.3) + "px " + FONT;
+          ctx.fillStyle = "rgba(214,205,255,.55)";
           ctx.globalAlpha = 0.9;
           ctx.fillText("✦", 0, 0);
 
@@ -2737,11 +2738,12 @@
     if (SW > 0 && SH > 0) {
       let data;
       if (run) {
-        const p = clamp((now - run.startWall) / run.duration, 0, 1);
+        const p = run.finished ? 1 : clamp((now - run.startWall) / run.duration, 0, 1);
         data = run.data;
         sctx.setTransform(DPR, 0, 0, DPR, 0, 0);
         drawTheme(sctx, run.themeId, SW, SH, p, data);
-        if (p >= 1 && !run.finished) finishRun();
+        if (!run.finished && p >= 1) finishRun();
+        else if (run.finished && now > run.holdUntil) run = null;
       } else {
         data = getIdleData();
         sctx.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -2845,6 +2847,9 @@
   /* ==================================================================== */
   /* 16. 게임 실행                                                        */
   /* ==================================================================== */
+  function isBusy() { return !!run && !run.finished; }
+  function dropHold() { if (run && run.finished) run = null; }
+
   function setBusy(busy) {
     spinBtn.disabled = busy || mode !== "host";
     practiceBtn.disabled = busy;
@@ -2852,7 +2857,7 @@
     updateSurvival();
   }
   function updateSurvival() {
-    const can = mode === "host" && !!state.winner && !run && state.slots.length > CFG.minSlots;
+    const can = mode === "host" && !!state.winner && !isBusy() && state.slots.length > CFG.minSlots;
     survivalBtn.disabled = !can;
   }
 
@@ -2917,7 +2922,8 @@
       winFanfare();
       showWinner(r.winnerIdx, text, { local: true });
       stageHint.textContent = "연습 결과예요. 실제 추첨은 진행자가 시작할 때 반영됩니다.";
-      run = null;
+      r.finished = true;
+      r.holdUntil = performance.now() + 9000;
       setBusy(false);
       canvasHint.style.opacity = "0";
       return;
@@ -2949,7 +2955,8 @@
 
     if (mode === "host") saveHostState();
 
-    run = null;
+    r.finished = true;
+    r.holdUntil = performance.now() + 9000;
     setBusy(false);
     canvasHint.style.opacity = "0";
 
@@ -2957,7 +2964,7 @@
   }
 
   function hostSpin() {
-    if (run || mode !== "host") return;
+    if (isBusy() || mode !== "host") return;
     if (state.slots.length < CFG.minSlots) { toastMsg("항목을 2개 이상 넣어주세요"); return; }
     unlockAudio();
     const seed = (Math.random() * 0x7fffffff) | 0;
@@ -2990,7 +2997,7 @@
   }
 
   function practiceSpin() {
-    if (run) return;
+    if (isBusy()) return;
     if (state.slots.length < CFG.minSlots) { toastMsg("항목이 2개 이상 있어야 연습할 수 있어요"); return; }
     unlockAudio();
     const seed = (Math.random() * 0x7fffffff) | 0;
@@ -3005,7 +3012,7 @@
   }
 
   function survivalSpin() {
-    if (run || mode !== "host" || !state.winner) return;
+    if (isBusy() || mode !== "host" || !state.winner) return;
     let idx = -1;
     const target = String(state.winner.text || "").trim();
     for (let i = 0; i < state.slots.length; i++) {
@@ -3103,8 +3110,9 @@
           toastMsg("테마는 진행자가 바꿀 수 있어요");
           return;
         }
-        if (run) { toastMsg("연출 중에는 테마를 바꿀 수 없습니다"); return; }
+        if (isBusy()) { toastMsg("연출 중에는 테마를 바꿀 수 없습니다"); return; }
         if (state.theme === t.id) return;
+        dropHold();
         state.theme = t.id;
         invalidateIdle();
         renderThemeTabs();
@@ -3162,6 +3170,7 @@
   }
 
   function markEditing(idx) {
+    dropHold();
     editing = { idx: idx, at: Date.now() };
     paintEditing();
     scheduleEditPublish();
@@ -3303,7 +3312,8 @@
   }
 
   function applyPreset(p) {
-    if (run) { toastMsg("연출 중에는 바꿀 수 없습니다"); return; }
+    if (isBusy()) { toastMsg("연출 중에는 바꿀 수 없습니다"); return; }
+    dropHold();
     state.slots = p.items.slice(0, CFG.maxSlots);
     activeSlot = 0;
     const isPresetTitle = PRESETS.some((x) => x.title === state.title);
@@ -3321,6 +3331,7 @@
 
   function addSlot(text) {
     if (state.slots.length >= CFG.maxSlots) { toastMsg("최대 " + CFG.maxSlots + "개까지 넣을 수 있어요"); return; }
+    dropHold();
     state.slots.push(String(text || "").slice(0, 60));
     activeSlot = state.slots.length - 1;
     invalidateIdle();
@@ -3338,6 +3349,7 @@
 
   function removeSlot(idx) {
     if (state.slots.length <= CFG.minSlots) { toastMsg("최소 2개는 남겨야 합니다"); return; }
+    dropHold();
     state.slots.splice(idx, 1);
     if (activeSlot >= state.slots.length) activeSlot = state.slots.length - 1;
     if (editing && editing.idx === idx) { editing = null; publishEdit(); }
@@ -3385,6 +3397,9 @@
     modeBadge.textContent = mode === "host" ? "진행자 모드" : "관람 모드";
     $("modeToggle").textContent = mode === "host" ? "관람자 모드로 보기" : "진행자 모드로 전환";
     roomTitleEl.readOnly = mode !== "host";
+    canvasHint.textContent = mode === "host"
+      ? "가운데 PICK을 눌러도 시작돼요"
+      : "진행자가 시작하면 이 화면도 똑같이 흘러갑니다";
     stageHint.textContent = mode === "host"
       ? "참여자에게는 진행자 링크가 아닌 참여 링크를 보내주세요."
       : "";
@@ -3395,7 +3410,8 @@
 
   function setMode(next) {
     if (next === mode) return;
-    if (run) { toastMsg("연출이 끝난 뒤에 바꿔주세요"); return; }
+    if (isBusy()) { toastMsg("연출이 끝난 뒤에 바꿔주세요"); return; }
+    dropHold();
     mode = next;
     if (mode === "host") {
       if (!myName) myName = "진행자";
@@ -3512,13 +3528,13 @@
 
   function bindEvents() {
     stageCanvas.addEventListener("click", (e) => {
-      if (run) return;
+      if (isBusy()) return;
       if (!hubHit(e.clientX, e.clientY)) return;
       if (mode === "host") hostSpin();
       else practiceSpin();
     });
     stageCanvas.addEventListener("mousemove", (e) => {
-      const can = !run && state.theme === "wheel" && hubHit(e.clientX, e.clientY);
+      const can = !isBusy() && state.theme === "wheel" && hubHit(e.clientX, e.clientY);
       stageCanvas.style.cursor = can ? "pointer" : "default";
     });
     stageCanvas.addEventListener("mouseleave", () => { stageCanvas.style.cursor = "default"; });
@@ -3547,7 +3563,8 @@
     });
     $("newRoomBtn").addEventListener("click", newRoom);
     $("clearBtn").addEventListener("click", () => {
-      if (run) return;
+      if (isBusy()) return;
+      dropHold();
       state.winner = null;
       state.history = [];
       renderHistory();
@@ -3575,7 +3592,7 @@
     });
 
     $("addBtn").addEventListener("click", () => {
-      if (run) { toastMsg("연출 중에는 바꿀 수 없습니다"); return; }
+      if (isBusy()) { toastMsg("연출 중에는 바꿀 수 없습니다"); return; }
       const v = quickAdd.value.trim();
       if (v) { quickAdd.value = ""; addSlot(v); }
       else { addSlot(""); toastMsg("빈 항목을 추가했습니다"); }
@@ -3583,7 +3600,7 @@
     quickAdd.addEventListener("keydown", (e) => {
       if (e.key !== "Enter") return;
       e.preventDefault();
-      if (run) { toastMsg("연출 중에는 바꿀 수 없습니다"); return; }
+      if (isBusy()) { toastMsg("연출 중에는 바꿀 수 없습니다"); return; }
       const v = quickAdd.value.trim();
       if (!v) return;
       quickAdd.value = "";
