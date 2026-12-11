@@ -882,14 +882,14 @@ let obsidianVault = load('obsidianVault', '');
 let obsidianMasterFile = load('obsidianMasterFile', 'OneRoom/Master_Context');
 let apiKeys = load('apiKeys', { claude: '', gpt: '', gemini: '' });
 let models = load('models', {
-  claude: 'claude-sonnet-4-20250514',
-  gpt: 'gpt-4o',
-  gemini: 'gemini-2.5-flash'
+  claude: 'claude-opus-4-20250514',
+  gpt: 'o3',
+  gemini: 'gemini-2.5-pro'
 });
 let fetchedModels = load('fetchedModels', {
-  claude: ['claude-sonnet-4-20250514', 'claude-3-7-sonnet-latest', 'claude-3-5-haiku-latest'],
-  gpt: ['gpt-4o', 'gpt-4.1', 'o3-mini', 'gpt-4o-mini'],
-  gemini: ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash']
+  claude: ['claude-opus-4-20250514', 'claude-sonnet-4-20250514', 'claude-3-7-sonnet-latest'],
+  gpt: ['o3', 'gpt-4.1', 'gpt-4o', 'o4-mini'],
+  gemini: ['gemini-2.5-pro', 'gemini-2.5-flash']
 });
 let theme = load('theme', 'light');
 let isSplit = false;
@@ -1185,9 +1185,9 @@ async function fetchAvailableModels(aiId, key) {
     const data = await res.json();
     const list = (data.data || [])
       .map(m => m.id)
-      .filter(id => /^(gpt-|o1|o3|o4|chatgpt)/.test(id) && !/(audio|realtime|transcribe|tts|image|search)/.test(id))
-      .sort()
-      .reverse();
+      .filter(id => /^(gpt-|o1|o3|o4|chatgpt)/.test(id) && !/(audio|realtime|transcribe|tts|image|search|mini)/.test(id))
+      .concat((data.data || []).map(m => m.id).filter(id => /^(gpt-|o1|o3|o4)/.test(id) && /mini/.test(id)))
+      .filter((v, i, a) => a.indexOf(v) === i);
     return list.length ? list : null;
   }
   if (aiId === 'claude') {
@@ -1209,7 +1209,8 @@ async function fetchAvailableModels(aiId, key) {
     const data = await res.json();
     const list = (data.models || [])
       .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
-      .map(m => m.name.replace(/^models\//, ''));
+      .map(m => m.name.replace(/^models\//, ''))
+      .sort((a, b) => (b.includes('pro') ? 1 : 0) - (a.includes('pro') ? 1 : 0));
     return list.length ? list : null;
   }
   return null;
