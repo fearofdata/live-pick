@@ -509,6 +509,55 @@
     cursor: pointer;
   }
 
+  .home-hero {
+    background: linear-gradient(135deg, var(--bg-sub) 0%, var(--bg-card) 100%);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 20px 18px;
+  }
+  .home-hero h2 { margin: 0 0 6px; font-size: 19px; letter-spacing: -0.02em; }
+  .home-hero p { margin: 0 0 14px; font-size: 13px; color: var(--text-sub); }
+  .home-quick-box {
+    display: flex;
+    gap: 8px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 6px 6px 6px 12px;
+  }
+  .home-quick-box input {
+    flex: 1; min-width: 0; border: none; outline: none; background: transparent;
+    color: var(--text); font-family: inherit; font-size: 13.5px;
+  }
+  .home-status-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+  }
+  .status-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    cursor: pointer;
+    transition: transform 0.12s;
+  }
+  .status-card:active { transform: scale(0.97); }
+  .status-card-top { display: flex; align-items: center; justify-content: space-between; }
+  .room-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+  }
+
   /* API Key Cards */
   .api-row {
     background: var(--bg-card);
@@ -711,8 +760,13 @@
 
     <div class="ai-bar" id="aiBar"></div>
 
+    <!-- Tab 0: Home -->
+    <section class="view-panel active" id="panel-home">
+      <div class="page-scroll" id="homeWrap"></div>
+    </section>
+
     <!-- Tab 1: Chat -->
-    <section class="view-panel active" id="panel-chat">
+    <section class="view-panel" id="panel-chat">
       <div class="chat-scroll" id="chatScroll"></div>
       <div class="split-grid" id="splitGrid" style="display:none;"></div>
 
@@ -733,9 +787,10 @@
       <div class="split-grid" id="compareGrid"></div>
     </section>
 
-    <!-- Tab 3: Shared Context Hub -->
+    <!-- Tab 3: Shared Context Hub & API Connect -->
     <section class="view-panel" id="panel-hub">
       <div class="page-scroll">
+        <div id="apiConnectWrap" style="display:flex;flex-direction:column;gap:10px;"></div>
         <div class="hub-card">
           <h3>공통 맥락 허브 (System Prompt)</h3>
           <p style="font-size:12.5px;color:var(--text-sub);margin:0 0 10px;">여기에 적어둔 기준선은 클로드·지피티·제미나이 API 호출 시 시스템 프롬프트로 자동 주입돼요.</p>
@@ -762,17 +817,12 @@
       </div>
     </section>
 
-    <!-- Tab 4: Real API Keys & Bridge -->
-    <section class="view-panel" id="panel-connect">
-      <div class="page-scroll" id="apiConnectWrap"></div>
-    </section>
-
     <nav class="bottom-nav-wrap">
       <div class="bottom-nav">
-        <button class="nav-tab active" data-tab="chat">합방 대화</button>
+        <button class="nav-tab active" data-tab="home">홈</button>
+        <button class="nav-tab" data-tab="chat">합방 대화</button>
         <button class="nav-tab" data-tab="compare">분할 비교</button>
-        <button class="nav-tab" data-tab="hub">맥락 허브</button>
-        <button class="nav-tab" data-tab="connect">API 연결</button>
+        <button class="nav-tab" data-tab="hub">맥락·연결</button>
       </div>
     </nav>
   </main>
@@ -832,7 +882,7 @@ let models = load('models', {
 });
 let theme = load('theme', 'light');
 let isSplit = false;
-let currentTab = 'chat';
+let currentTab = 'home';
 
 if (theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
 
@@ -863,6 +913,7 @@ function renderSidebar() {
         save('currentRoomId', currentRoomId);
         closeSidebar();
         renderAll();
+        switchTab('chat');
       };
       grp.appendChild(btn);
     });
@@ -1149,6 +1200,7 @@ function renderConnectTab() {
       save('apiKeys', apiKeys);
       save('models', models);
       renderConnectTab();
+      renderHome();
       renderHeaderAndBar();
       showToast(`${d.title} 저장 완료`);
     };
@@ -1164,7 +1216,96 @@ function renderConnectTab() {
   wrap.appendChild(bridge);
 }
 
+function switchTab(tabName) {
+  currentTab = tabName;
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tabName));
+  document.querySelectorAll('.view-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + tabName));
+  document.getElementById('aiBar').style.display = (tabName === 'chat' || tabName === 'compare') ? 'flex' : 'none';
+  if (tabName === 'compare') renderSplit('compareGrid');
+}
+
+function renderHome() {
+  const wrap = document.getElementById('homeWrap');
+  const connectedCount = ['claude', 'gpt', 'gemini'].filter(k => !!apiKeys[k]).length;
+  wrap.innerHTML = `
+    <div class="home-hero">
+      <h2>다섯 AI가 모이는 나만의 작업실</h2>
+      <p>API 연결 상태 ${connectedCount}/3 완료 · 한 번 질문하면 켜진 AI들이 동시에 답하고, 대화는 옵시디언에 바로 쌓입니다.</p>
+      <div class="home-quick-box">
+        <input id="homeQuickInput" type="text" placeholder="바로 새 주제로 AI들 소집하기..." />
+        <button class="primary-btn" id="homeQuickBtn">시작</button>
+      </div>
+    </div>
+
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <strong style="font-size:14px;">AI 연결 현황 (눌러서 바로 연결)</strong>
+      <span style="font-size:12px;color:var(--text-sub);">${connectedCount === 3 ? '모두 연결됨' : '키 입력 필요'}</span>
+    </div>
+    <div class="home-status-grid" id="homeStatusGrid"></div>
+
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px;">
+      <strong style="font-size:14px;">내 작업방</strong>
+      <button class="mini-act-btn" id="homeNewRoomBtn">+ 새 방</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;" id="homeRoomList"></div>
+  `;
+
+  const grid = wrap.querySelector('#homeStatusGrid');
+  Object.values(AIS).forEach(ai => {
+    const live = ai.hasApi && !!apiKeys[ai.id];
+    const badge = ai.hasApi ? (live ? '연결됨' : 'API 연결 필요') : '브릿지 모드';
+    const card = document.createElement('div');
+    card.className = 'status-card';
+    card.innerHTML = `
+      <div class="status-card-top">
+        <span class="bot-badge" style="width:26px;height:26px;font-size:12px;background:${ai.bg};color:${ai.color};">${ai.short}</span>
+        <span class="status-pill ${live ? 'ok' : ''}">${badge}</span>
+      </div>
+      <div>
+        <div style="font-weight:700;font-size:14px;">${ai.name}</div>
+        <div style="font-size:11.5px;color:var(--text-sub);">${ai.role}</div>
+      </div>
+    `;
+    card.onclick = () => switchTab('hub');
+    grid.appendChild(card);
+  });
+
+  const roomList = wrap.querySelector('#homeRoomList');
+  rooms.forEach(r => {
+    const rc = document.createElement('div');
+    rc.className = 'room-card';
+    rc.innerHTML = `
+      <div>
+        <div style="font-size:11px;color:var(--text-muted);font-weight:600;">${r.folder}</div>
+        <div style="font-weight:700;font-size:14.5px;margin-top:2px;">${r.name}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="status-pill">${r.activeAIs.length} AI</span>
+        <span style="color:var(--text-muted);font-size:16px;">›</span>
+      </div>
+    `;
+    rc.onclick = () => {
+      currentRoomId = r.id;
+      save('currentRoomId', currentRoomId);
+      renderAll();
+      switchTab('chat');
+    };
+    roomList.appendChild(rc);
+  });
+
+  wrap.querySelector('#homeNewRoomBtn').onclick = () => document.getElementById('newRoomBtn').click();
+  const launch = () => {
+    const q = wrap.querySelector('#homeQuickInput').value.trim();
+    if (!q) { switchTab('chat'); return; }
+    switchTab('chat');
+    sendPrompt(q);
+  };
+  wrap.querySelector('#homeQuickBtn').onclick = launch;
+  wrap.querySelector('#homeQuickInput').addEventListener('keydown', e => { if (e.key === 'Enter') launch(); });
+}
+
 function renderAll() {
+  renderHome();
   renderSidebar();
   renderHeaderAndBar();
   renderChat();
@@ -1173,6 +1314,7 @@ function renderAll() {
   document.getElementById('sharedContextInput').value = sharedContext;
   document.getElementById('obsidianVaultInput').value = obsidianVault;
   renderConnectTab();
+  switchTab(currentTab);
 }
 
 function buildMarkdownNote() {
@@ -1215,6 +1357,7 @@ document.getElementById('newRoomBtn').onclick = () => {
   save('currentRoomId', currentRoomId);
   closeSidebar();
   renderAll();
+  switchTab('chat');
 };
 
 document.getElementById('splitToggleBtn').onclick = function () {
@@ -1284,12 +1427,7 @@ document.getElementById('copyNotionMdBtn').onclick = async () => {
 };
 
 document.querySelectorAll('.nav-tab').forEach(tab => {
-  tab.onclick = () => {
-    currentTab = tab.dataset.tab;
-    document.querySelectorAll('.nav-tab').forEach(t => t.classList.toggle('active', t === tab));
-    document.querySelectorAll('.view-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + currentTab));
-    if (currentTab === 'compare') renderSplit('compareGrid');
-  };
+  tab.onclick = () => switchTab(tab.dataset.tab);
 });
 
 renderAll();
