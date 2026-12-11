@@ -745,6 +745,20 @@
             <button class="mini-act-btn" id="copyContextBtn" style="padding:9px 13px;font-size:12.5px;">피클·뮤즈용 전체 복사</button>
           </div>
         </div>
+        <div class="hub-card">
+          <h3>옵시디언 · 노션 맥락 내보내기</h3>
+          <p style="font-size:12.5px;color:var(--text-sub);margin:0 0 10px;">현재 방의 대화와 공통 맥락을 마크다운 노트로 빼서 옵시디언에 바로 쌓거나 노션에 붙여넣을 수 있어요.</p>
+          <div class="api-input-group" style="margin-bottom:10px;">
+            <input class="api-input" id="obsidianVaultInput" type="text" placeholder="옵시디언 Vault 이름 (예: SecondBrain, 비워두면 기본 볼트)" />
+            <button class="primary-btn" id="saveVaultBtn">저장</button>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="primary-btn" id="sendObsidianBtn">옵시디언 앱에 바로 생성</button>
+            <button class="mini-act-btn" id="downloadMdBtn" style="padding:9px 13px;font-size:12.5px;">.md 파일 다운로드</button>
+            <button class="mini-act-btn" id="copyNotionMdBtn" style="padding:9px 13px;font-size:12.5px;">노션 붙여넣기용 복사</button>
+          </div>
+          <p style="font-size:11.5px;color:var(--text-muted);margin:10px 0 0;">노션 API 자동 전송은 브라우저 보안(CORS)상 막혀 있어서, 추후 Vercel 프록시(1개 엔드포인트)를 붙이면 완전 자동 적재로 확장됩니다.</p>
+        </div>
       </div>
     </section>
 
@@ -786,10 +800,10 @@ const DEFAULT_ROOMS = [
     ]
   },
   {
-    id: 'room-side',
-    folder: '개인 · 수익화',
-    name: '지나 화보 & 웹 유틸',
-    activeAIs: ['gpt', 'claude', 'muse'],
+    id: 'room-free',
+    folder: '자유 대화',
+    name: '멀티 AI 자유방',
+    activeAIs: ['claude', 'gpt', 'gemini', 'pickle', 'muse'],
     messages: [
       { id: 'm2', sender: 'gpt', text: '아이패드나 아이폰 사파리에서 "공유 → 홈 화면에 추가"를 누르시면 풀스크린 앱처럼 바로 쓰실 수 있어요.', time: '오늘' }
     ]
@@ -804,9 +818,12 @@ const KP = 'oneroom_live_v1_';
 const load = (k, fb) => { try { const v = localStorage.getItem(KP + k); return v ? JSON.parse(v) : fb; } catch { return fb; } };
 const save = (k, v) => { try { localStorage.setItem(KP + k, JSON.stringify(v)); } catch {} };
 
-let rooms = load('rooms', DEFAULT_ROOMS);
+let rooms = load('rooms', DEFAULT_ROOMS).filter(r => r.id !== 'room-side');
+if (rooms.length === 0) rooms = DEFAULT_ROOMS;
 let currentRoomId = load('currentRoomId', rooms[0].id);
+if (!rooms.some(r => r.id === currentRoomId)) currentRoomId = rooms[0].id;
 let sharedContext = load('sharedContext', DEFAULT_CONTEXT);
+let obsidianVault = load('obsidianVault', '');
 let apiKeys = load('apiKeys', { claude: '', gpt: '', gemini: '' });
 let models = load('models', {
   claude: 'claude-3-7-sonnet-latest',
@@ -1154,7 +1171,18 @@ function renderAll() {
   renderSplit('splitGrid');
   renderSplit('compareGrid');
   document.getElementById('sharedContextInput').value = sharedContext;
+  document.getElementById('obsidianVaultInput').value = obsidianVault;
   renderConnectTab();
+}
+
+function buildMarkdownNote() {
+  const room = getRoom();
+  const today = new Date().toISOString().slice(0, 10);
+  const lines = room.messages.map(m => {
+    const who = m.sender === 'user' ? '나' : (AIS[m.sender]?.name || m.sender);
+    return `### ${who}\n${m.text}\n`;
+  }).join('\n');
+  return `---\ntitle: "${room.name}"\ndate: ${today}\ntags: [OneRoomAI, ${room.folder.replace(/\s+/g, '')}]\n---\n\n# ${room.name}\n\n## 공통 맥락\n${sharedContext}\n\n## 대화 로그\n${lines}`;
 }
 
 function closeSidebar() {
@@ -1224,6 +1252,35 @@ document.getElementById('copyContextBtn').onclick = async () => {
   const recent = room.messages.slice(-4).map(m => `${m.sender === 'user' ? '나' : AIS[m.sender].name}: ${m.text}`).join('\n');
   try { await navigator.clipboard.writeText(`${sharedContext}\n\n[최근 대화]\n${recent}`); showToast('전체 맥락을 복사했어요'); }
   catch { showToast('텍스트 상자에서 복사해 주세요'); }
+};
+
+document.getElementById('saveVaultBtn').onclick = () => {
+  obsidianVault = document.getElementById('obsidianVaultInput').value.trim();
+  save('obsidianVault', obsidianVault);
+  showToast('옵시디언 볼트 이름 저장');
+};
+document.getElementById('sendObsidianBtn').onclick = () => {
+  const room = getRoom();
+  const today = new Date().toISOString().slice(0, 10);
+  const fileName = `OneRoom/${today} ${room.name}`;
+  const md = buildMarkdownNote();
+  const vaultParam = obsidianVault ? `vault=${encodeURIComponent(obsidianVault)}&` : '';
+  const uri = `obsidian://new?${vaultParam}file=${encodeURIComponent(fileName)}&content=${encodeURIComponent(md)}`;
+  window.location.href = uri;
+};
+document.getElementById('downloadMdBtn').onclick = () => {
+  const room = getRoom();
+  const today = new Date().toISOString().slice(0, 10);
+  const blob = new Blob([buildMarkdownNote()], { type: 'text/markdown;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `${today}_${room.name.replace(/\s+/g, '_')}.md`;
+  a.click();
+  showToast('.md 파일을 저장했어요');
+};
+document.getElementById('copyNotionMdBtn').onclick = async () => {
+  try { await navigator.clipboard.writeText(buildMarkdownNote()); showToast('노션 붙여넣기용 마크다운 복사 완료'); }
+  catch { showToast('복사에 실패했어요'); }
 };
 
 document.querySelectorAll('.nav-tab').forEach(tab => {
