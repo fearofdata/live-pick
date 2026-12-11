@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="원룸 AI" />
+<title>원룸 AI · 멀티 AI 통합 허브</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
+<style>
+  :root {
+    --bg: #ffffff;
+    --bg-sub: #f7f8fa;
+    --bg-card: #ffffff;
+    --bg-bot: #f0f0f0;
+    --bg-user: #18181b;
+    --text-user: #ffffff;
+    --text: #111827;
+    --text-sub: #6b7280;
+    --text-muted: #9ca3af;
+    --border: #e5e7eb;
+    --border-soft: #f1f3f5;
+    --shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+    --shadow-pill: 0 2px 10px rgba(0, 0, 0, 0.07);
+    --accent: #111827;
+    --pickle: #22c55e;
+    --pickle-bg: #e9fbee;
+    --claude: #d97706;
+    --claude-bg: #fef3c7;
+    --gpt: #10a37f;
+    --gpt-bg: #e6f7f2;
+    --gemini: #3b82f6;
+    --gemini-bg: #eff6ff;
+    --muse: #ec4899;
+    --muse-bg: #fdf2f8;
+    --radius-bubble: 21px;
+    --safe-b: env(safe-area-inset-bottom, 0px);
+    --safe-t: env(safe-area-inset-top, 0px);
+  }
+
+  [data-theme="dark"] {
+    --bg: #0f1115;
+    --bg-sub: #171a21;
+    --bg-card: #1c2029;
+    --bg-bot: #222631;
+    --bg-user: #22c55e;
+    --text-user: #052e16;
+    --text: #f3f4f6;
+    --text-sub: #9ca3af;
+    --text-muted: #6b7280;
+    --border: #2b303d;
+    --border-soft: #222631;
+    --shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+    --shadow-pill: 0 2px 12px rgba(0, 0, 0, 0.4);
+    --accent: #f3f4f6;
+    --pickle-bg: rgba(34, 197, 94, 0.16);
+    --claude-bg: rgba(217, 119, 6, 0.16);
+    --gpt-bg: rgba(16, 163, 127, 0.16);
+    --gemini-bg: rgba(59, 130, 246, 0.16);
+    --muse-bg: rgba(236, 72, 153, 0.16);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    overflow: hidden;
+  }
+
+  .app-shell {
+    display: flex;
+    height: 100%;
+    width: 100%;
+    background: var(--bg);
+  }
+
+  /* Sidebar */
+  .sidebar {
+    width: 276px;
+    flex-shrink: 0;
+    background: var(--bg-sub);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 40;
+  }
+  @media (max-width: 899px) {
+    .sidebar {
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      transform: translateX(-100%);
+      box-shadow: var(--shadow);
+    }
+    .sidebar.open { transform: translateX(0); }
+  }
+  .sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.35);
+    z-index: 35;
+  }
+  .sidebar-backdrop.open { display: block; }
+
+  .sidebar-head {
+    padding: calc(16px + var(--safe-t)) 16px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border-soft);
+  }
+  .sidebar-brand {
+    font-weight: 700;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .sidebar-brand-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--pickle);
+  }
+
+  .sidebar-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px;
+  }
+  .tree-group { margin-bottom: 14px; }
+  .tree-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    padding: 4px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .tree-item {
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    text-align: left;
+    padding: 9px 10px;
+    border-radius: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-family: inherit;
+    font-size: 14px;
+  }
+  .tree-item:hover { background: var(--border-soft); }
+  .tree-item.active {
+    background: var(--bg-card);
+    font-weight: 600;
+    box-shadow: var(--shadow-pill);
+  }
+  .tree-item-sub {
+    font-size: 11px;
+    color: var(--text-sub);
+    margin-left: auto;
+  }
+
+  .new-room-btn {
+    margin: 8px 12px calc(14px + var(--safe-b));
+    padding: 11px;
+    border-radius: 14px;
+    border: 1px dashed var(--border);
+    background: var(--bg-card);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .header {
+    padding: calc(10px + var(--safe-t)) 14px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border-soft);
+  }
+  .icon-circle-btn {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    border: 1px solid var(--border-soft);
+    background: var(--bg-card);
+    color: var(--text);
+    box-shadow: var(--shadow-pill);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  @media (min-width: 900px) {
+    .menu-toggle-mobile { display: none; }
+  }
+
+  .header-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 0;
+    flex: 1;
+  }
+  .avatar-stack {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 4px;
+  }
+  .mini-avatar {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    border: 2px solid var(--bg);
+    margin-left: -6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 800;
+  }
+  .mini-avatar:first-child { margin-left: 0; }
+  .mini-avatar.off { opacity: 0.25; filter: grayscale(1); }
+
+  .room-pill {
+    background: var(--bg-sub);
+    border: 1px solid var(--border-soft);
+    border-radius: 999px;
+    padding: 3px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .mode-chip {
+    height: 34px;
+    padding: 0 11px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .mode-chip.active {
+    background: var(--accent);
+    color: var(--bg);
+    border-color: var(--accent);
+  }
+
+  .ai-bar {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 14px;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--border-soft);
+    scrollbar-width: none;
+    flex-shrink: 0;
+  }
+  .ai-bar::-webkit-scrollbar { display: none; }
+
+  .ai-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    border: 1.5px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-sub);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .ai-chip-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .ai-chip-live {
+    font-size: 10px;
+    padding: 1px 5px;
+    border-radius: 999px;
+    background: var(--bg-sub);
+    color: var(--text-muted);
+  }
+  .ai-chip.live-on .ai-chip-live {
+    background: #16a34a22;
+    color: #16a34a;
+  }
+  .ai-chip.on[data-ai="pickle"] { border-color: var(--pickle); background: var(--pickle-bg); color: var(--text); }
+  .ai-chip.on[data-ai="claude"] { border-color: var(--claude); background: var(--claude-bg); color: var(--text); }
+  .ai-chip.on[data-ai="gpt"] { border-color: var(--gpt); background: var(--gpt-bg); color: var(--text); }
+  .ai-chip.on[data-ai="gemini"] { border-color: var(--gemini); background: var(--gemini-bg); color: var(--text); }
+  .ai-chip.on[data-ai="muse"] { border-color: var(--muse); background: var(--muse-bg); color: var(--text); }
+
+  .view-panel { display: none; flex: 1; min-height: 0; flex-direction: column; }
+  .view-panel.active { display: flex; }
+
+  .chat-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px 14px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .date-divider {
+    align-self: center;
+    font-size: 11.5px;
+    color: var(--text-muted);
+    background: var(--bg-sub);
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+
+  @keyframes bubbleIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .msg-row {
+    display: flex;
+    flex-direction: column;
+    max-width: 85%;
+    animation: bubbleIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .msg-row.user { align-self: flex-end; align-items: flex-end; }
+  .msg-row.bot { align-self: flex-start; align-items: flex-start; }
+
+  .bot-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 4px;
+    padding-left: 4px;
+  }
+  .bot-badge {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 800;
+  }
+  .bot-name { font-size: 12px; font-weight: 700; color: var(--text-sub); }
+  .bot-role { font-size: 11px; color: var(--text-muted); }
+
+  .bubble {
+    padding: 11px 15px;
+    border-radius: var(--radius-bubble);
+    font-size: 14.5px;
+    line-height: 1.52;
+    word-break: keep-all;
+    white-space: pre-wrap;
+  }
+  .msg-row.user .bubble {
+    background: var(--bg-user);
+    color: var(--text-user);
+    border-bottom-right-radius: 6px;
+  }
+  .msg-row.bot .bubble {
+    background: var(--bg-bot);
+    color: var(--text);
+    border-bottom-left-radius: 6px;
+  }
+
+  .bubble-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 5px;
+    padding-left: 4px;
+  }
+  .mini-act-btn {
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-sub);
+    border-radius: 999px;
+    padding: 4px 9px;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .mini-act-btn:hover { border-color: var(--text-sub); color: var(--text); }
+
+  .typing-dots { display: inline-flex; gap: 4px; padding: 4px 2px; }
+  .typing-dots span {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--text-muted);
+    animation: bounceDot 1.1s infinite ease-in-out;
+  }
+  .typing-dots span:nth-child(2) { animation-delay: 0.16s; }
+  .typing-dots span:nth-child(3) { animation-delay: 0.32s; }
+  @keyframes bounceDot {
+    0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+    40% { transform: translateY(-4px); opacity: 1; }
+  }
+
+  /* Split Compare */
+  .split-grid {
+    flex: 1;
+    overflow: auto;
+    padding: 14px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+    align-content: start;
+  }
+  .split-col {
+    background: var(--bg-sub);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    display: flex;
+    flex-direction: column;
+    min-height: 220px;
+    max-height: 560px;
+    overflow: hidden;
+  }
+  .split-col-head {
+    padding: 11px 13px;
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border-soft);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .split-col-body {
+    padding: 12px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 13.5px;
+  }
+  .split-msg {
+    background: var(--bg-card);
+    padding: 10px 12px;
+    border-radius: 14px;
+    border: 1px solid var(--border-soft);
+    white-space: pre-wrap;
+  }
+
+  /* Hub & Settings */
+  .page-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .hub-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 16px;
+  }
+  .hub-card h3 { margin: 0 0 6px; font-size: 15px; }
+  .hub-textarea {
+    width: 100%;
+    min-height: 115px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--bg-sub);
+    color: var(--text);
+    padding: 10px 12px;
+    font-family: inherit;
+    font-size: 13.5px;
+    line-height: 1.5;
+    resize: vertical;
+  }
+  .primary-btn {
+    border: none;
+    background: var(--accent);
+    color: var(--bg);
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* API Key Cards */
+  .api-row {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .api-row-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .api-input-group {
+    display: flex;
+    gap: 6px;
+  }
+  .api-input {
+    flex: 1;
+    min-width: 0;
+    height: 38px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg-sub);
+    color: var(--text);
+    padding: 0 11px;
+    font-family: inherit;
+    font-size: 13px;
+  }
+  .api-select {
+    height: 34px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg-sub);
+    color: var(--text);
+    padding: 0 8px;
+    font-family: inherit;
+    font-size: 12px;
+  }
+  .status-pill {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--bg-sub);
+    color: var(--text-sub);
+  }
+  .status-pill.ok { background: #16a34a22; color: #16a34a; }
+
+  /* Composer */
+  .composer-wrap { padding: 8px 14px 6px; background: var(--bg); position: relative; }
+  .mention-popover {
+    display: none;
+    position: absolute;
+    left: 14px; right: 14px; bottom: 68px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    padding: 6px;
+    z-index: 25;
+  }
+  .mention-popover.open { display: flex; flex-wrap: wrap; gap: 6px; }
+  .mention-opt {
+    border: 1px solid var(--border-soft);
+    background: var(--bg-sub);
+    color: var(--text);
+    border-radius: 999px;
+    padding: 6px 11px;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .composer-pill {
+    height: 52px;
+    border-radius: 999px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-pill);
+    display: flex;
+    align-items: center;
+    padding: 0 6px 0 8px;
+    gap: 6px;
+  }
+  .comp-plus {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    border: none;
+    background: var(--bg-sub);
+    color: var(--text);
+    font-size: 18px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .comp-input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14.5px;
+  }
+  .comp-send {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    border: none;
+    background: var(--accent);
+    color: var(--bg);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .bottom-nav-wrap {
+    padding: 4px 14px calc(10px + var(--safe-b));
+    background: var(--bg);
+    display: flex;
+    justify-content: center;
+  }
+  .bottom-nav {
+    width: 100%;
+    max-width: 440px;
+    background: var(--bg-sub);
+    border: 1px solid var(--border-soft);
+    border-radius: 999px;
+    padding: 4px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+  }
+  .nav-tab {
+    border: none;
+    background: transparent;
+    color: var(--text-sub);
+    border-radius: 999px;
+    padding: 8px 4px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .nav-tab.active {
+    background: var(--bg-card);
+    color: var(--text);
+    box-shadow: var(--shadow-pill);
+  }
+
+  .toast {
+    position: fixed;
+    top: calc(64px + var(--safe-t));
+    left: 50%;
+    transform: translateX(-50%) translateY(-10px);
+    background: var(--accent);
+    color: var(--bg);
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.2s;
+    z-index: 60;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">
+      <div class="sidebar-brand">
+        <span class="sidebar-brand-dot"></span>
+        <span>원룸 AI</span>
+      </div>
+      <button class="icon-circle-btn" id="themeBtn" style="width:32px;height:32px;font-size:13px;">◐</button>
+    </div>
+    <div class="sidebar-scroll" id="roomTree"></div>
+    <button class="new-room-btn" id="newRoomBtn">+ 새 합방 만들기</button>
+  </aside>
+
+  <main class="main">
+    <header class="header">
+      <button class="icon-circle-btn menu-toggle-mobile" id="menuBtn" aria-label="방 목록">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="16" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+      </button>
+
+      <div class="header-center">
+        <div class="avatar-stack" id="headerAvatars"></div>
+        <div class="room-pill" id="headerRoomName">2027 3대 전략과제방</div>
+      </div>
+
+      <button class="mode-chip" id="splitToggleBtn">분할 비교</button>
+    </header>
+
+    <div class="ai-bar" id="aiBar"></div>
+
+    <!-- Tab 1: Chat -->
+    <section class="view-panel active" id="panel-chat">
+      <div class="chat-scroll" id="chatScroll"></div>
+      <div class="split-grid" id="splitGrid" style="display:none;"></div>
+
+      <div class="composer-wrap">
+        <div class="mention-popover" id="mentionPopover"></div>
+        <div class="composer-pill">
+          <button class="comp-plus" id="mentionTrigger">@</button>
+          <input class="comp-input" id="msgInput" type="text" placeholder="질문하면 켜진 AI들이 동시에 답해요 (@멘션 가능)" autocomplete="off" />
+          <button class="comp-send" id="sendBtn" aria-label="보내기">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 2: Split Compare -->
+    <section class="view-panel" id="panel-compare">
+      <div class="split-grid" id="compareGrid"></div>
+    </section>
+
+    <!-- Tab 3: Shared Context Hub -->
+    <section class="view-panel" id="panel-hub">
+      <div class="page-scroll">
+        <div class="hub-card">
+          <h3>공통 맥락 허브 (System Prompt)</h3>
+          <p style="font-size:12.5px;color:var(--text-sub);margin:0 0 10px;">여기에 적어둔 기준선은 클로드·지피티·제미나이 API 호출 시 시스템 프롬프트로 자동 주입돼요.</p>
+          <textarea class="hub-textarea" id="sharedContextInput"></textarea>
+          <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+            <button class="primary-btn" id="saveContextBtn">맥락 저장</button>
+            <button class="mini-act-btn" id="copyContextBtn" style="padding:9px 13px;font-size:12.5px;">피클·뮤즈용 전체 복사</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 4: Real API Keys & Bridge -->
+    <section class="view-panel" id="panel-connect">
+      <div class="page-scroll" id="apiConnectWrap"></div>
+    </section>
+
+    <nav class="bottom-nav-wrap">
+      <div class="bottom-nav">
+        <button class="nav-tab active" data-tab="chat">합방 대화</button>
+        <button class="nav-tab" data-tab="compare">분할 비교</button>
+        <button class="nav-tab" data-tab="hub">맥락 허브</button>
+        <button class="nav-tab" data-tab="connect">API 연결</button>
+      </div>
+    </nav>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const AIS = {
+  claude: { id: 'claude', name: '클로드', short: 'C', role: '논리·문서', color: '#d97706', bg: 'var(--claude-bg)', hasApi: true },
+  gpt:    { id: 'gpt',    name: '지피티', short: 'G', role: '기획·토론', color: '#10a37f', bg: 'var(--gpt-bg)', hasApi: true },
+  gemini: { id: 'gemini', name: '제미나이', short: '✦', role: '리서치', color: '#3b82f6', bg: 'var(--gemini-bg)', hasApi: true },
+  pickle: { id: 'pickle', name: '피클', short: 'ㄱ', role: '실행·허브', color: '#22c55e', bg: 'var(--pickle-bg)', hasApi: false },
+  muse:   { id: 'muse',   name: '뮤즈', short: 'M', role: '감성·SNS', color: '#ec4899', bg: 'var(--muse-bg)', hasApi: false }
+};
+
+const DEFAULT_ROOMS = [
+  {
+    id: 'room-strategy',
+    folder: '업무 · 잡플래닛',
+    name: '2027 3대 전략과제방',
+    activeAIs: ['claude', 'gpt', 'gemini'],
+    messages: [
+      { id: 'm1', sender: 'claude', text: 'API 연결 탭에서 클로드·지피티·제미나이 API 키를 넣으시면 바로 이 방에서 동시에 실제 답변이 옵니다. 키는 내 브라우저에만 저장돼요.', time: '오늘' }
+    ]
+  },
+  {
+    id: 'room-side',
+    folder: '개인 · 수익화',
+    name: '지나 화보 & 웹 유틸',
+    activeAIs: ['gpt', 'claude', 'muse'],
+    messages: [
+      { id: 'm2', sender: 'gpt', text: '아이패드나 아이폰 사파리에서 "공유 → 홈 화면에 추가"를 누르시면 풀스크린 앱처럼 바로 쓰실 수 있어요.', time: '오늘' }
+    ]
+  }
+];
+
+const DEFAULT_CONTEXT = `[공통 맥락]
+- 사용자: 강종구 (웍스피어 시너지그로스실장 / 잡플래닛·나인하이어 총괄)
+- 답변 스타일: 100% 팩트 기반, 서론 없이 핵심과 실행안 중심, 추상적 미사여구 배제`;
+
+const KP = 'oneroom_live_v1_';
+const load = (k, fb) => { try { const v = localStorage.getItem(KP + k); return v ? JSON.parse(v) : fb; } catch { return fb; } };
+const save = (k, v) => { try { localStorage.setItem(KP + k, JSON.stringify(v)); } catch {} };
+
+let rooms = load('rooms', DEFAULT_ROOMS);
+let currentRoomId = load('currentRoomId', rooms[0].id);
+let sharedContext = load('sharedContext', DEFAULT_CONTEXT);
+let apiKeys = load('apiKeys', { claude: '', gpt: '', gemini: '' });
+let models = load('models', {
+  claude: 'claude-3-7-sonnet-latest',
+  gpt: 'gpt-4o',
+  gemini: 'gemini-2.5-flash'
+});
+let theme = load('theme', 'light');
+let isSplit = false;
+let currentTab = 'chat';
+
+if (theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+
+const getRoom = () => rooms.find(r => r.id === currentRoomId) || rooms[0];
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+function renderSidebar() {
+  const tree = document.getElementById('roomTree');
+  const groups = {};
+  rooms.forEach(r => { (groups[r.folder] = groups[r.folder] || []).push(r); });
+  tree.innerHTML = '';
+  Object.entries(groups).forEach(([folder, list]) => {
+    const grp = document.createElement('div');
+    grp.className = 'tree-group';
+    grp.innerHTML = `<div class="tree-label"><span>${folder}</span><span>${list.length}</span></div>`;
+    list.forEach(r => {
+      const btn = document.createElement('button');
+      btn.className = 'tree-item' + (r.id === currentRoomId ? ' active' : '');
+      btn.innerHTML = `<span>💬</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${r.name}</span><span class="tree-item-sub">${r.activeAIs.length}AI</span>`;
+      btn.onclick = () => {
+        currentRoomId = r.id;
+        save('currentRoomId', currentRoomId);
+        closeSidebar();
+        renderAll();
+      };
+      grp.appendChild(btn);
+    });
+    tree.appendChild(grp);
+  });
+}
+
+function renderHeaderAndBar() {
+  const room = getRoom();
+  document.getElementById('headerRoomName').textContent = room.name;
+
+  document.getElementById('headerAvatars').innerHTML = Object.values(AIS).map(ai => {
+    const on = room.activeAIs.includes(ai.id);
+    return `<div class="mini-avatar ${on ? '' : 'off'}" style="background:${ai.bg};color:${ai.color};">${ai.short}</div>`;
+  }).join('');
+
+  const bar = document.getElementById('aiBar');
+  bar.innerHTML = Object.values(AIS).map(ai => {
+    const on = room.activeAIs.includes(ai.id);
+    const live = ai.hasApi && !!apiKeys[ai.id];
+    const badge = ai.hasApi ? (live ? 'LIVE' : '키 필요') : '브릿지';
+    return `<button class="ai-chip ${on ? 'on' : ''} ${live ? 'live-on' : ''}" data-ai="${ai.id}">
+      <span class="ai-chip-dot" style="background:${ai.color};"></span>
+      <span>${ai.name}</span>
+      <span class="ai-chip-live">${badge}</span>
+    </button>`;
+  }).join('');
+
+  bar.querySelectorAll('.ai-chip').forEach(btn => {
+    btn.onclick = () => {
+      const id = btn.dataset.ai;
+      const idx = room.activeAIs.indexOf(id);
+      if (idx >= 0) {
+        if (room.activeAIs.length === 1) { showToast('최소 1개 AI는 켜져 있어야 해요'); return; }
+        room.activeAIs.splice(idx, 1);
+      } else {
+        room.activeAIs.push(id);
+      }
+      save('rooms', rooms);
+      renderHeaderAndBar();
+      renderSidebar();
+      if (isSplit || currentTab === 'compare') renderSplit();
+    };
+  });
+}
+
+function renderChat() {
+  const room = getRoom();
+  const scroll = document.getElementById('chatScroll');
+  scroll.innerHTML = '';
+  let lastDate = '';
+  room.messages.forEach(m => {
+    if (m.time && m.time !== lastDate) {
+      const div = document.createElement('div');
+      div.className = 'date-divider';
+      div.textContent = m.time;
+      scroll.appendChild(div);
+      lastDate = m.time;
+    }
+    const row = document.createElement('div');
+    row.className = 'msg-row ' + (m.sender === 'user' ? 'user' : 'bot');
+    if (m.sender !== 'user') {
+      const ai = AIS[m.sender] || AIS.pickle;
+      const meta = document.createElement('div');
+      meta.className = 'bot-meta';
+      meta.innerHTML = `<span class="bot-badge" style="background:${ai.bg};color:${ai.color};">${ai.short}</span>
+        <span class="bot-name">${ai.name}</span><span class="bot-role">${ai.role}</span>`;
+      row.appendChild(meta);
+    }
+    const bubble = document.createElement('div');
+    bubble.className = 'bubble';
+    bubble.textContent = m.text;
+    row.appendChild(bubble);
+
+    if (m.sender !== 'user') {
+      const acts = document.createElement('div');
+      acts.className = 'bubble-actions';
+
+      const copyBtn = document.createElement('button');
+      copyBtn.className = 'mini-act-btn';
+      copyBtn.textContent = '복사';
+      copyBtn.onclick = async () => {
+        try { await navigator.clipboard.writeText(m.text); showToast('복사했어요'); }
+        catch { showToast('길게 눌러 복사해 주세요'); }
+      };
+      acts.appendChild(copyBtn);
+
+      const batonBtn = document.createElement('button');
+      batonBtn.className = 'mini-act-btn';
+      batonBtn.textContent = '다른 AI에게 검토 넘기기';
+      batonBtn.onclick = () => sendPrompt(`이전 ${AIS[m.sender].name} 답변을 검토·보완해줘:\n"${m.text}"`, m.sender);
+      acts.appendChild(batonBtn);
+
+      row.appendChild(acts);
+    }
+    scroll.appendChild(row);
+  });
+  scroll.scrollTop = scroll.scrollHeight;
+}
+
+function renderSplit(targetId = 'splitGrid') {
+  const room = getRoom();
+  const grid = document.getElementById(targetId);
+  grid.innerHTML = '';
+  room.activeAIs.forEach(aiId => {
+    const ai = AIS[aiId];
+    const col = document.createElement('div');
+    col.className = 'split-col';
+    col.innerHTML = `<div class="split-col-head">
+      <span style="display:flex;align-items:center;gap:7px;">
+        <span class="bot-badge" style="background:${ai.bg};color:${ai.color};">${ai.short}</span>${ai.name}
+      </span>
+      <span style="font-size:11px;color:var(--text-muted);">${ai.role}</span>
+    </div>`;
+    const body = document.createElement('div');
+    body.className = 'split-col-body';
+    const msgs = room.messages.filter(m => m.sender === 'user' || m.sender === aiId);
+    if (msgs.length === 0) {
+      body.innerHTML = `<div style="color:var(--text-muted);font-size:12.5px;">아직 ${ai.name}의 응답이 없어요.</div>`;
+    } else {
+      msgs.forEach(m => {
+        const item = document.createElement('div');
+        item.className = 'split-msg';
+        if (m.sender === 'user') { item.style.background = 'var(--bg-sub)'; item.style.fontWeight = '600'; item.textContent = '나: ' + m.text; }
+        else item.textContent = m.text;
+        body.appendChild(item);
+      });
+    }
+    col.appendChild(body);
+    grid.appendChild(col);
+  });
+}
+
+async function callRealAI(aiId, userText, historyMsgs) {
+  const key = apiKeys[aiId];
+  const recent = historyMsgs.slice(-6).map(m => ({
+    role: m.sender === 'user' ? 'user' : 'assistant',
+    content: (m.sender !== 'user' ? `[${AIS[m.sender]?.name}] ` : '') + m.text
+  }));
+
+  if (aiId === 'gpt') {
+    if (!key) return `[지피티] API 키가 아직 없어요. 아래 'API 연결' 탭에서 OpenAI 키를 넣으면 ${models.gpt}가 바로 답합니다.`;
+    const res = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${key}` },
+      body: JSON.stringify({
+        model: models.gpt,
+        messages: [{ role: 'system', content: sharedContext }, ...recent, { role: 'user', content: userText }]
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error?.message || 'OpenAI 오류');
+    return data.choices[0].message.content.trim();
+  }
+
+  if (aiId === 'claude') {
+    if (!key) return `[클로드] API 키가 아직 없어요. 아래 'API 연결' 탭에서 Anthropic 키를 넣으면 ${models.claude}가 바로 답합니다.`;
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': key,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: models.claude,
+        max_tokens: 1500,
+        system: sharedContext,
+        messages: [...recent.filter(r => r.role === 'user' || r.content), { role: 'user', content: userText }]
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error?.message || 'Anthropic 오류');
+    return data.content[0].text.trim();
+  }
+
+  if (aiId === 'gemini') {
+    if (!key) return `[제미나이] API 키가 아직 없어요. 아래 'API 연결' 탭에서 Google AI 키를 넣으면 ${models.gemini}가 바로 답합니다.`;
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${models.gemini}:generateContent?key=${encodeURIComponent(key)}`;
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: sharedContext }] },
+        contents: [{ role: 'user', parts: [{ text: userText }] }]
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error?.message || 'Gemini 오류');
+    return data.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || '응답이 비어 있어요.';
+  }
+
+  if (aiId === 'pickle') {
+    return `[피클 브릿지] 피클은 공식 외부 API가 없어, 위 대화의 '복사' 버튼으로 피클 앱에 붙여넣으시면 바로 슬랙·노션·캘린더 실행까지 이어집니다.`;
+  }
+  if (aiId === 'muse') {
+    return `[뮤즈 브릿지] Meta Muse는 외부 API가 열려 있지 않아, '복사' 후 뮤즈 앱에 넘기면 트렌디한 톤으로 바로 다듬을 수 있어요.`;
+  }
+}
+
+async function sendPrompt(customText, batonFrom = null) {
+  const input = document.getElementById('msgInput');
+  const text = (customText ?? input.value).trim();
+  if (!text) return;
+
+  const room = getRoom();
+  const historySnapshot = [...room.messages];
+  if (!batonFrom) {
+    room.messages.push({ id: 'u_' + Date.now(), sender: 'user', text, time: '오늘' });
+    input.value = '';
+    save('rooms', rooms);
+    renderChat();
+    if (isSplit || currentTab === 'compare') renderSplit();
+  }
+
+  const mentioned = [];
+  Object.values(AIS).forEach(ai => { if (text.includes('@' + ai.name)) mentioned.push(ai.id); });
+  let targets = mentioned.length > 0 ? mentioned : [...room.activeAIs];
+  if (batonFrom) targets = targets.filter(id => id !== batonFrom);
+  if (targets.length === 0) targets = ['claude'];
+
+  const scroll = document.getElementById('chatScroll');
+  const typNodes = {};
+  targets.forEach(aiId => {
+    const ai = AIS[aiId];
+    const typ = document.createElement('div');
+    typ.className = 'msg-row bot';
+    typ.innerHTML = `<div class="bot-meta"><span class="bot-badge" style="background:${ai.bg};color:${ai.color};">${ai.short}</span><span class="bot-name">${ai.name}</span></div>
+      <div class="bubble"><div class="typing-dots"><span></span><span></span><span></span></div></div>`;
+    scroll.appendChild(typ);
+    typNodes[aiId] = typ;
+  });
+  scroll.scrollTop = scroll.scrollHeight;
+
+  await Promise.all(targets.map(async aiId => {
+    let reply = '';
+    try {
+      reply = await callRealAI(aiId, text, historySnapshot);
+    } catch (err) {
+      reply = `⚠️ ${AIS[aiId].name} 호출 실패: ${err.message}`;
+    }
+    typNodes[aiId]?.remove();
+    room.messages.push({ id: 'b_' + Date.now() + '_' + aiId, sender: aiId, text: reply, time: '오늘' });
+    save('rooms', rooms);
+    renderChat();
+    if (isSplit || currentTab === 'compare') renderSplit();
+  }));
+}
+
+function renderConnectTab() {
+  const wrap = document.getElementById('apiConnectWrap');
+  const defs = [
+    { id: 'claude', title: 'Claude (Anthropic)', ph: 'sk-ant-...', models: ['claude-3-7-sonnet-latest', 'claude-3-5-haiku-latest'] },
+    { id: 'gpt', title: 'ChatGPT (OpenAI)', ph: 'sk-...', models: ['gpt-4o', 'gpt-4o-mini'] },
+    { id: 'gemini', title: 'Gemini (Google AI Studio)', ph: 'AIza...', models: ['gemini-2.5-flash', 'gemini-2.5-pro'] }
+  ];
+  wrap.innerHTML = `
+    <div class="hub-card">
+      <h3>내 브라우저에만 저장되는 API 연결</h3>
+      <p style="font-size:12.5px;color:var(--text-sub);margin:0;">입력한 API 키는 외부 서버로 가지 않고 이 기기 브라우저(localStorage)에만 저장됩니다.</p>
+    </div>
+  `;
+  defs.forEach(d => {
+    const has = !!apiKeys[d.id];
+    const card = document.createElement('div');
+    card.className = 'api-row';
+    card.innerHTML = `
+      <div class="api-row-head">
+        <strong style="font-size:14px;">${d.title}</strong>
+        <span class="status-pill ${has ? 'ok' : ''}">${has ? '연결됨' : '미입력'}</span>
+      </div>
+      <div class="api-input-group">
+        <input class="api-input" type="password" id="key_${d.id}" placeholder="${d.ph}" value="${apiKeys[d.id] || ''}" />
+        <select class="api-select" id="mod_${d.id}">
+          ${d.models.map(m => `<option value="${m}" ${models[d.id] === m ? 'selected' : ''}>${m}</option>`).join('')}
+        </select>
+        <button class="primary-btn" id="save_${d.id}">저장</button>
+      </div>
+    `;
+    card.querySelector(`#save_${d.id}`).onclick = () => {
+      apiKeys[d.id] = card.querySelector(`#key_${d.id}`).value.trim();
+      models[d.id] = card.querySelector(`#mod_${d.id}`).value;
+      save('apiKeys', apiKeys);
+      save('models', models);
+      renderConnectTab();
+      renderHeaderAndBar();
+      showToast(`${d.title} 저장 완료`);
+    };
+    wrap.appendChild(card);
+  });
+
+  const bridge = document.createElement('div');
+  bridge.className = 'hub-card';
+  bridge.innerHTML = `
+    <h3>피클 · 뮤즈 연동 안내</h3>
+    <p style="font-size:12.5px;color:var(--text-sub);margin:0;">피클과 Meta Muse는 외부 공개 API가 없어서 직접 호출 대신 각 말풍선 '복사' 또는 맥락 허브를 통해 이어서 쓰실 수 있어요.</p>
+  `;
+  wrap.appendChild(bridge);
+}
+
+function renderAll() {
+  renderSidebar();
+  renderHeaderAndBar();
+  renderChat();
+  renderSplit('splitGrid');
+  renderSplit('compareGrid');
+  document.getElementById('sharedContextInput').value = sharedContext;
+  renderConnectTab();
+}
+
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarBackdrop').classList.remove('open');
+}
+document.getElementById('menuBtn').onclick = () => {
+  document.getElementById('sidebar').classList.add('open');
+  document.getElementById('sidebarBackdrop').classList.add('open');
+};
+document.getElementById('sidebarBackdrop').onclick = closeSidebar;
+
+document.getElementById('themeBtn').onclick = () => {
+  theme = theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', theme === 'dark' ? 'dark' : '');
+  save('theme', theme);
+};
+
+document.getElementById('newRoomBtn').onclick = () => {
+  const newR = {
+    id: 'room_' + Date.now(),
+    folder: '새 작업방',
+    name: `멀티 AI 방 #${rooms.length + 1}`,
+    activeAIs: ['claude', 'gpt', 'gemini'],
+    messages: [{ id: 'init_' + Date.now(), sender: 'claude', text: '새 방을 열었어요. 질문을 입력해 주세요.', time: '오늘' }]
+  };
+  rooms.unshift(newR);
+  currentRoomId = newR.id;
+  save('rooms', rooms);
+  save('currentRoomId', currentRoomId);
+  closeSidebar();
+  renderAll();
+};
+
+document.getElementById('splitToggleBtn').onclick = function () {
+  isSplit = !isSplit;
+  this.classList.toggle('active', isSplit);
+  document.getElementById('chatScroll').style.display = isSplit ? 'none' : 'flex';
+  document.getElementById('splitGrid').style.display = isSplit ? 'grid' : 'none';
+  if (isSplit) renderSplit('splitGrid');
+};
+
+const mentionPop = document.getElementById('mentionPopover');
+mentionPop.innerHTML = Object.values(AIS).map(ai => `<button class="mention-opt" data-name="${ai.name}">@${ai.name}</button>`).join('');
+document.getElementById('mentionTrigger').onclick = () => mentionPop.classList.toggle('open');
+mentionPop.querySelectorAll('.mention-opt').forEach(btn => {
+  btn.onclick = () => {
+    const inp = document.getElementById('msgInput');
+    inp.value = `@${btn.dataset.name} ` + inp.value;
+    mentionPop.classList.remove('open');
+    inp.focus();
+  };
+});
+
+document.getElementById('sendBtn').onclick = () => sendPrompt();
+document.getElementById('msgInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendPrompt(); }
+});
+
+document.getElementById('saveContextBtn').onclick = () => {
+  sharedContext = document.getElementById('sharedContextInput').value;
+  save('sharedContext', sharedContext);
+  showToast('공통 맥락을 저장했어요');
+};
+document.getElementById('copyContextBtn').onclick = async () => {
+  const room = getRoom();
+  const recent = room.messages.slice(-4).map(m => `${m.sender === 'user' ? '나' : AIS[m.sender].name}: ${m.text}`).join('\n');
+  try { await navigator.clipboard.writeText(`${sharedContext}\n\n[최근 대화]\n${recent}`); showToast('전체 맥락을 복사했어요'); }
+  catch { showToast('텍스트 상자에서 복사해 주세요'); }
+};
+
+document.querySelectorAll('.nav-tab').forEach(tab => {
+  tab.onclick = () => {
+    currentTab = tab.dataset.tab;
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.toggle('active', t === tab));
+    document.querySelectorAll('.view-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + currentTab));
+    if (currentTab === 'compare') renderSplit('compareGrid');
+  };
+});
+
+renderAll();
+</script>
+</body>
+</html>
