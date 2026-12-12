@@ -170,7 +170,8 @@
       var d = new Date(ts);
       made.push({
         id: String(it.id), item: String(it.title || it.id), store: String(it.store || ""),
-        vendor: vv.key, vendorLabel: vv.label, kind: vv.key === "official" ? "channel" : "affiliate",
+        vendor: vv.key, vendorLabel: vv.label,
+        kind: (vv.key === "coupang" || vv.key === "naver" || vv.key === "oliveyoung") ? "affiliate" : "channel",
         page: "index.html", stage: "", url: "", ts: ts, day: ymd(d)
       });
     }

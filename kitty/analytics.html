@@ -286,7 +286,7 @@
   function classify(kind) {
     var map = {
       channel: "판매처 링크", affiliate: "제휴 상품", source: "원문·보도", banner: "배너",
-      inquiry: "문의 발송", "inquiry-copy": "문의 복사", link: "링크"
+      inquiry: "문의 발송", "inquiry-copy": "문의 복사", "inquiry-open": "문의 창구 열기", link: "링크"
     };
     return map[kind] || kind || "링크";
   }
@@ -442,8 +442,8 @@
       return;
     }
     el.logBody.innerHTML = list.map(function (r) {
-      var title = r.item || (r.item === "" ? "" : "");
-      if (!title && r.id === "-") title = (r.vendorLabel || "") + " 문의";
+      var title = r.item || "";
+      if (!title) title = r.id === "-" ? "—" : r.id;
       return '<tr>' +
         '<td class="muted">' + fmtTime(r.ts) + '</td>' +
         '<td>' + esc(title || r.id) + '</td>' +

@@ -232,7 +232,7 @@
     <div class="canvas-wrap"><canvas id="card" width="1080" height="1350"></canvas></div>
     <div class="stage-foot">
       이미지가 들어간 카드는 <b>직접 촬영한 컷이나 공식 제공 이미지</b>만 사용하세요. 상품 사진은 각 브랜드 저작물입니다.<br>
-      일괄 다운로드 시 브라우저가 “여러 파일 다운로드”를 물으면 허용해 주세요. 저장 파일은 <span class="kbd">hellokitty_아이템_01.png</span> 형식입니다.
+      일괄 다운로드 시 브라우저가 “여러 파일 다운로드”를 물으면 허용해 주세요. 저장 파일은 <span class="kbd">todaykitty_아이템_01.png</span> 형식입니다.
     </div>
     <section class="publish" aria-label="발행 문구">
       <div class="publish-head">
@@ -870,6 +870,15 @@
   function specsLines(it, n) {
     return (it.specs || []).slice(0, n || 4).map(function (r) { return r[0] + " " + r[1]; });
   }
+  function pointLines(it, n) {
+    return (it.specs || []).filter(function (r) {
+      return !/^(가격|판매가|출시)$/.test(String(r[0] || "").trim());
+    }).slice(0, n || 3).map(function (r) { return r[0] + " " + r[1]; });
+  }
+  function whenText(it) {
+    var lbl = it.date_label || it.date || "출시일 확인 필요";
+    return /출시|판매|기획전|상시|예정/.test(lbl) ? lbl : ("출시 " + lbl);
+  }
 
   function preSlides(it) {
     var dd = ddayInfo(it);
@@ -877,7 +886,7 @@
     return [
       { layout: "cover", type: "cover", tag: "발매 전 · " + (it.category || "신상"),
         title: it.title || "",
-        subtitle: [it.price || "가격 미확인", it.store || "판매처 확인", it.date_label || ""].filter(Boolean).join(" · ") },
+        subtitle: [it.price || "가격 미확인", it.store || "판매처 확인"].filter(Boolean).join(" · ") },
       { layout: "table", type: "table", title: "출시 전에 정리한 가격표",
         note: [it.date_label, it.store].filter(Boolean).join(" · ") },
       { layout: "detail", type: "detail", title: "발매 전 체크 포인트", bullets: specsLines(it, 4) },
@@ -894,7 +903,7 @@
     return [
       { layout: "cover", type: "cover", tag: "발매 후 · 실물 정리",
         title: it.title || "",
-        subtitle: [it.price || "가격 미확인", it.store || "", dd].filter(Boolean).join(" · ") },
+        subtitle: [it.price || "가격 미확인", it.store || ""].filter(Boolean).join(" · ") },
       { layout: "table", type: "table", title: "실물 보고 다시 본 가격표",
         note: [it.date_label, it.store].filter(Boolean).join(" · ") },
       { layout: "detail", type: "detail", title: "실물에서 확인할 점", bullets: specsLines(it, 4) },
@@ -958,8 +967,7 @@
       L.push(cov.title);
       if (cov.subtitle) L.push(cov.subtitle);
       L.push("");
-      L.push("출시 " + (it.date_label || it.date || "예정") + (dd ? " (" + dd + ")" : ""));
-      L.push("가격 " + (it.price || "미확인") + " · " + (it.store || "판매처 확인"));
+      L.push(whenText(it) + (dd ? " (" + dd + ")" : ""));
       specsLines(it, 3).forEach(function (x) { L.push("- " + x); });
       L.push("");
       L.push("나오기 전에 미리 정리해 뒀어요. 저장해 두고 출시일에 꺼내 보세요.");
@@ -968,9 +976,8 @@
       L.push(cov.title + " 실물 정리");
       if (cov.subtitle) L.push(cov.subtitle);
       L.push("");
-      L.push("지금 상태 " + (dd || "판매 중") + (it.store ? " · " + it.store : ""));
-      L.push("가격 " + (it.price || "미확인"));
-      specsLines(it, 3).forEach(function (x) { L.push("- " + x); });
+      L.push("지금 상태 " + (dd || "판매 중"));
+      pointLines(it, 3).forEach(function (x) { L.push("- " + x); });
       if (sg.tip) { L.push(""); L.push("tip. " + sg.tip); }
       L.push("");
       L.push("지금 재고와 판매처는 댓글에 [키티] 남겨주시면 DM으로 확인해 드려요.");
@@ -1047,7 +1054,7 @@
     L.push("");
 
     L.push(stage === "pre" ? "2. 출시 전에 미리 알아둘 점" : stage === "post" ? "2. 실물에서 확인할 점" : "2. 품목별 가격과 구성");
-    priceRows(it, 6).forEach(function (x) { L.push(x); });
+    if (stage !== "post") priceRows(it, 6).forEach(function (x) { L.push(x); });
     (it.specs || []).slice(0, 4).forEach(function (r) { L.push("- " + r[0] + ": " + r[1]); });
     L.push("");
 
@@ -1085,8 +1092,14 @@
     L.push("");
 
     L.push("6. 참고한 자료");
-    if (it.link) L.push("- " + (it.link_label || "원문") + ": " + it.link);
-    chs.forEach(function (c) { L.push("- " + c.label + ": " + c.url); });
+    var seenUrl = {};
+    var pushRef = function (label, url) {
+      if (!url || seenUrl[url]) return;
+      seenUrl[url] = 1;
+      L.push("- " + label + ": " + url);
+    };
+    if (it.link) pushRef(it.link_label || "원문", it.link);
+    chs.forEach(function (c) { pushRef(c.label, c.url); });
     L.push("");
     L.push("※ " + disclosureText());
     L.push("※ 가격·재고·행사 기간은 " + ((CFG.updated || "") ? CFG.updated + " " : "") + "확인 기준이며, 판매처 사정에 따라 달라질 수 있습니다.");
@@ -1298,6 +1311,7 @@
     var it = state.byId[id];
     if (!it) return;
     state.item = it;
+    if (el.itemSelect && el.itemSelect.value !== it.id) el.itemSelect.value = it.id;
     if (setStage) { state.stage = stageDefault(it); applyStageUI(); }
     state.slides = stageSlides(it, state.stage);
     state.index = 0;

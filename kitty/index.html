@@ -928,7 +928,7 @@
     var chs = it.channels || [];
     el.mChannels.innerHTML = chs.length ? chs.map(function (c) {
       var v = TRACK.detectVendor(c.url) || { key: "official", label: "원문·공식" };
-      if (v.key === "official" && it.store && TRACK.vendorForStore) {
+      if (v.key === "official" && it.store && TRACK.vendorForStore && /공식|앱|스토어|몰|매장|사이트/.test(c.label || "")) {
         var sv = TRACK.vendorForStore(it.store);
         if (sv) v = sv;
       }
