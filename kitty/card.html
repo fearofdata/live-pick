@@ -1,371 +1,1095 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>🎨 헬로키티 인스타 카드뉴스 자동생성기 (1080x1350)</title>
-<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>카드뉴스 생성기 · 헬로키티 신상 (1080×1350)</title>
+<meta name="description" content="아이즈매거진식 후킹 표지 + 알고가식 가격표 + 편의점 재고 가이드 + DM CTA, 5장 카드뉴스를 브라우저에서 바로 PNG로 저장.">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
 <style>
-  :root {
-    --bg: #121316;
-    --card: #1c1e24;
-    --line: #2b2f3a;
-    --pink: #ff4d79;
-    --txt: #f3f4f6;
-    --sub: #9ca3af;
+  :root{
+    --bg:#141519; --panel:#1a1c22; --panel2:#1f222a; --line:#2b2e38;
+    --ink:#f5f6fa; --sub:#a9adbb; --muted:#767b8b; --pink:#ff4d8d;
+    --pink-soft:rgba(255,77,141,.13); --pink-line:rgba(255,77,141,.42);
   }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--txt);
-    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
-  }
-  .top-nav {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 14px 20px;
-    background: rgba(18, 19, 22, 0.95);
-    border-bottom: 1px solid var(--line);
-    position: sticky;
-    top: 0;
-    z-index: 50;
-    backdrop-filter: blur(10px);
-  }
-  .nav-logo { font-size: 16px; font-weight: 800; color: #fff; text-decoration: none; display: flex; align-items: center; gap: 6px; }
-  .nav-links { display: flex; gap: 8px; }
-  .nav-btn {
-    padding: 6px 12px;
-    border-radius: 20px;
-    font-size: 12px;
-    font-weight: 700;
-    text-decoration: none;
-    background: var(--card);
-    color: var(--sub);
-    border: 1px solid var(--line);
-  }
-  .nav-btn.active { background: var(--pink); color: #fff; border-color: var(--pink); }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;line-height:1.5}
+  a{color:inherit;text-decoration:none}
+  button,select,input,textarea{font:inherit;color:inherit}
+  button{cursor:pointer;border:0;background:none}
 
-  .layout {
-    display: flex;
-    flex-direction: row;
-    gap: 20px;
-    padding: 20px;
-    max-width: 1400px;
-    margin: 0 auto;
-  }
-  @media (max-width: 900px) {
-    .layout { flex-direction: column; }
-  }
-  .panel {
-    width: 360px;
-    flex-shrink: 0;
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    padding: 18px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-  @media (max-width: 900px) {
-    .panel { width: 100%; }
-  }
-  .panel h3 { margin: 0 0 4px; font-size: 16px; font-weight: 800; }
-  .panel-sub { font-size: 12px; color: var(--sub); line-height: 1.4; margin-bottom: 8px; }
-  textarea {
-    width: 100%;
-    height: 480px;
-    background: #141519;
-    color: #e5e7eb;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    padding: 12px;
-    font-size: 12px;
-    font-family: monospace;
-    line-height: 1.4;
-  }
-  .btn-group { display: flex; flex-direction: column; gap: 8px; }
-  button {
-    padding: 12px;
-    border: 0;
-    border-radius: 10px;
-    font-size: 13px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: opacity 0.15s;
-  }
-  button.pri { background: var(--pink); color: #fff; }
-  button.sec { background: #272a34; color: #e5e7eb; border: 1px solid #373b49; }
-  button:hover { opacity: 0.9; }
+  .app{display:grid;grid-template-columns:400px minmax(0,1fr);min-height:100vh}
+  @media (max-width:1000px){.app{grid-template-columns:1fr}}
 
-  .previews {
-    flex: 1;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-    gap: 16px;
-    align-items: start;
+  /* 좌측 패널 */
+  .panel{background:var(--panel);border-right:1px solid var(--line);padding:18px 18px 40px;overflow-y:auto;max-height:100vh}
+  @media (max-width:1000px){.panel{max-height:none;border-right:0;border-bottom:1px solid var(--line)}}
+  .brand{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+  .brand .mark{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:18px;
+    background:linear-gradient(150deg,var(--pink),#ff8fb8);box-shadow:0 6px 18px rgba(255,77,141,.3)}
+  .brand strong{font-size:15px;letter-spacing:-.02em}
+  .brand small{display:block;font-size:11px;color:var(--muted);font-weight:600}
+
+  .group{border-top:1px solid var(--line);padding:14px 0}
+  .group:first-of-type{border-top:0;padding-top:0}
+  .lbl{display:block;font-size:11.5px;font-weight:800;letter-spacing:.06em;color:var(--muted);margin:0 0 7px}
+  select,input[type=text],input[type=url],textarea{
+    width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;
+    padding:10px 11px;font-size:13.5px;outline:0;transition:.15s;resize:vertical;
   }
-  .card-wrap {
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    align-items: center;
-  }
-  .card-wrap canvas {
-    width: 100%;
-    max-width: 340px;
-    aspect-ratio: 4 / 5;
-    border-radius: 8px;
-    border: 1px solid #2b2f3a;
-    background: #141519;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
-  }
-  .card-wrap button { width: 100%; font-size: 12px; padding: 8px; }
+  select:focus,input:focus,textarea:focus{border-color:var(--pink-line);box-shadow:0 0 0 3px var(--pink-soft)}
+  textarea{line-height:1.55;min-height:70px}
+  .row{display:flex;gap:8px}
+  .row > *{flex:1;min-width:0}
+  .hint{font-size:11.5px;color:var(--muted);line-height:1.55;margin:6px 0 0}
+
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+  .tab{padding:7px 10px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);
+    font-size:12px;font-weight:700;color:var(--sub);white-space:nowrap}
+  .tab[aria-selected="true"]{background:var(--pink);border-color:var(--pink);color:#fff}
+  .tab .n{opacity:.7;margin-right:4px}
+
+  .field{margin-bottom:10px}
+  .field:last-child{margin-bottom:0}
+  .field label{display:block;font-size:11.5px;color:var(--muted);font-weight:700;margin-bottom:5px}
+  .file-row{display:flex;gap:8px;align-items:center}
+  .file-row input[type=file]{font-size:11.5px;color:var(--sub);flex:1;min-width:0}
+  .mini{font-size:11px;padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--sub)}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 14px;border-radius:10px;
+    font-size:13px;font-weight:700;border:1px solid var(--line);background:var(--panel2);color:var(--ink);transition:.15s;width:100%}
+  .btn:hover{border-color:#3d4250;background:#262a33}
+  .btn.primary{background:var(--pink);border-color:var(--pink);color:#fff}
+  .btn.primary:hover{background:#ff6a9f}
+  .btn.ghost{background:transparent;color:var(--sub)}
+  .btn[disabled]{opacity:.5;cursor:not-allowed}
+  .stack{display:grid;gap:8px}
+
+  details.jsonbox{margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--panel2)}
+  details.jsonbox summary{font-size:12px;font-weight:700;color:var(--sub);cursor:pointer}
+  details.jsonbox textarea{margin-top:8px;min-height:110px;font-size:11.5px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+
+  /* 우측 미리보기 */
+  .stage{padding:22px 22px 40px;display:flex;flex-direction:column;align-items:center;gap:14px;
+    background:radial-gradient(70% 50% at 70% 0%,rgba(255,77,141,.10),transparent 70%),var(--bg)}
+  .stage-head{width:100%;max-width:640px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    font-size:12px;color:var(--muted)}
+  .stage-head .dot{width:7px;height:7px;border-radius:50%;background:#ffc14d}
+  .stage-head .dot.ok{background:#4dd6b3}
+  .stage-head .sp{margin-left:auto}
+  .stage-head a{color:var(--sub);border-bottom:1px dotted #3d4250}
+  .canvas-wrap{width:100%;max-width:560px;display:flex;justify-content:center}
+  canvas{width:100%;height:auto;border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.55);background:#16171b;display:block}
+  .stage-foot{width:100%;max-width:560px;font-size:11.5px;color:var(--muted);line-height:1.7}
+  .kbd{font-family:ui-monospace,Menlo,monospace;background:#20232b;border:1px solid var(--line);
+    border-radius:5px;padding:1px 5px;font-size:10.5px}
+
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);opacity:0;
+    background:#262a33;border:1px solid var(--line);border-radius:12px;padding:11px 16px;font-size:13px;
+    box-shadow:0 16px 40px rgba(0,0,0,.5);transition:.25s;pointer-events:none;z-index:99}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
 </head>
 <body>
-
-<header class="top-nav">
-  <a href="./index.html" class="nav-logo">🎀 KITTY DROP</a>
-  <div class="nav-links">
-    <a href="./index.html" class="nav-btn">신상 캘린더</a>
-    <a href="./card.html" class="nav-btn active">🎨 카드뉴스 생성기</a>
-  </div>
-</header>
-
-<div class="layout">
-  <div class="panel">
-    <div>
-      <h3>1. 카드뉴스 데이터 (JSON)</h3>
-      <div class="panel-sub">아래 항목을 수정하고 렌더링을 누르면 인스타 규격(1080×1350) 4장이 즉시 생성됩니다.</div>
+<div class="app">
+  <aside class="panel">
+    <div class="brand">
+      <span class="mark">🎀</span>
+      <span><strong>카드뉴스 생성기</strong><small>1080×1350 · 5장 · 미리보기 즉시 반영</small></span>
     </div>
-    <textarea id="jsonInput"></textarea>
-    <div class="btn-group">
-      <button class="pri" onclick="renderAll()">⚡ 4장 한 번에 렌더링</button>
-      <button class="sec" onclick="downloadAll()">💾 PNG 4장 일괄 다운로드</button>
-    </div>
-  </div>
 
-  <div class="previews" id="previews"></div>
+    <section class="group">
+      <label class="lbl" for="itemSelect">아이템 (data.json)</label>
+      <select id="itemSelect"></select>
+      <details class="jsonbox">
+        <summary>JSON / 텍스트 직접 입력</summary>
+        <textarea id="jsonInput" spellcheck="false" placeholder='data.json 전체를 붙여넣거나, 아이템 1건을 붙여넣으세요.&#10;예: {"title":"헬로키티 텀블러","price":"53,000원", ...}'></textarea>
+        <button class="mini" id="applyJson" style="margin-top:8px;width:100%">적용</button>
+        <p class="hint">data.json 전체({items:[…]}) 또는 아이템 1건 모두 인식합니다.</p>
+      </details>
+    </section>
+
+    <section class="group">
+      <label class="lbl">장 선택</label>
+      <div class="tabs" id="slideTabs" role="tablist"></div>
+      <label class="lbl" for="layoutSelect">레이아웃 프리셋</label>
+      <select id="layoutSelect">
+        <option value="cover">표지형 · 비주얼 후킹 + D-Day</option>
+        <option value="table">표/그리드형 · 발매일·가격·판매처</option>
+        <option value="detail">디테일형 · 실물 포인트</option>
+        <option value="guide">가이드형 · 재고 조회·오픈런</option>
+        <option value="cta">CTA형 · 댓글 → DM</option>
+      </select>
+    </section>
+
+    <section class="group" id="fields"></section>
+
+    <section class="group">
+      <label class="lbl">공통 설정</label>
+      <div class="field">
+        <label for="fHandle">계정 핸들 (@handle)</label>
+        <input id="fHandle" type="text" value="@your_account">
+        <p class="hint">본인 계정 핸들로 바꾸세요. 카드 전체에 들어갑니다.</p>
+      </div>
+      <div class="field">
+        <label for="fBrand">상단 브랜드 문구</label>
+        <input id="fBrand" type="text" value="HELLO KITTY 신상">
+      </div>
+      <div class="field row">
+        <div>
+          <label for="fAccent">강조 컬러</label>
+          <input id="fAccent" type="color" value="#ff4d8d" style="height:38px;padding:4px">
+        </div>
+        <div>
+          <label for="fTheme">배경</label>
+          <select id="fTheme">
+            <option value="dark">다크</option>
+            <option value="light">라이트</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="fDday">D-Day 뱃지 문구</label>
+        <input id="fDday" type="text" placeholder="D-19 / 진행 중 / 상시 판매">
+      </div>
+      <div class="field">
+        <label for="fHub">허브 주소 (CTA 하단)</label>
+        <input id="fHub" type="text" placeholder="예: your-hub.pages.dev">
+      </div>
+      <div class="field row" style="align-items:end">
+        <div>
+          <label for="fPageStart">페이지 번호 시작</label>
+          <input id="fPageStart" type="text" inputmode="numeric" value="1">
+        </div>
+        <label style="display:flex;align-items:center;gap:7px;font-size:12px;color:var(--sub);padding-bottom:10px">
+          <input id="fShowPage" type="checkbox" checked style="width:auto"> 페이지 표시
+        </label>
+      </div>
+    </section>
+
+    <section class="group stack">
+      <button class="btn primary" id="saveOne">현재 장 PNG 저장</button>
+      <button class="btn" id="saveAll">5장 일괄 다운로드</button>
+      <button class="btn ghost" id="resetSlides">문구 초기화</button>
+    </section>
+  </aside>
+
+  <main class="stage">
+    <div class="stage-head">
+      <span class="dot" id="fontDot"></span>
+      <span id="fontStatus">폰트 준비 중…</span>
+      <span class="sp"></span>
+      <a href="index.html">← 허브로</a>
+    </div>
+    <div class="canvas-wrap"><canvas id="card" width="1080" height="1350"></canvas></div>
+    <div class="stage-foot">
+      이미지가 들어간 카드는 <b>직접 촬영한 컷이나 공식 제공 이미지</b>만 사용하세요. 상품 사진은 각 브랜드 저작물입니다.<br>
+      일괄 다운로드 시 브라우저가 “여러 파일 다운로드”를 물으면 허용해 주세요. 저장 파일은 <span class="kbd">hellokitty_아이템_01.png</span> 형식입니다.
+    </div>
+  </main>
 </div>
+<div class="toast" id="toast"></div>
+
+<script id="fallback-data" type="application/json">{"title":"헬로키티 신상 허브","updated":"2026-12-12","notice":"가격·재고·행사 기간은 2026-12-12 확인 기준이며, 판매처 사정에 따라 달라질 수 있습니다. 가격이 확인되지 않은 상품은 가격을 비워 두었습니다.","categories":["편의점·마트","카페·푸드","뷰티·리빙","굿즈"],"sale_methods":["현장 판매","선착순","사전 예약","온라인 단독","온·오프라인","상시 판매"],"items":[{"id":"seven-wreath-set","date":"2026-12-09","date_label":"12.09 출시","badge":"신상","category":"편의점·마트","title":"헬로키티 리스인형세트","subtitle":"초록 리스 + 자석으로 떼는 헬로키티 얼굴 인형","store":"세븐일레븐","price":"54,900원","icon":"🎀","link":"https://www.yna.co.kr/view/AKR20261209026900030","link_label":"출시 보도 (연합뉴스)","coupang_keyword":"헬로키티 크리스마스 리스 인형","tags":["크리스마스","홈데코","한정"],"sale_method":"현장 판매","sale_note":"전국 매장, 점포별 입고 수량 한정","channel_type":"offline","dday":{"type":"ongoing","from":"2026-12-09"},"price_table":[{"name":"헬로키티 리스인형세트","released":"12.09","price":"54,900원","channel":"오프라인"},{"name":"헬로키티 트리쿠션세트","released":"12.09","price":"75,900원","channel":"오프라인"},{"name":"헬로키티 산타 봉제인형 키링","released":"12.09","price":"19,900원","channel":"오프라인"},{"name":"헬로키티 눈사람 봉제인형 키링","released":"12.09","price":"19,900원","channel":"오프라인"}],"channels":[{"label":"세븐일레븐 공식 앱 (재고찾기)","url":"https://www.7-eleven.co.kr/"},{"label":"출시 보도 (연합뉴스)","url":"https://www.yna.co.kr/view/AKR20261209026900030"}],"stock_guide":{"app":"세븐일레븐 앱","steps":["세븐일레븐 앱 실행 → 메뉴에서 '재고찾기' 선택","'헬로키티 리스' 검색 → 주변 점포별 재고 표시 확인","표시된 점포에 전화로 남은 수량 확인 후 방문"],"tip":"앱 재고는 실제 입고가 반영되기까지 최대 2일 늦을 수 있어요. 앱에 없어도 매장에 있는 경우가 있습니다."},"specs":[["가격","54,900원"],["출시","2026.12.09"],["판매처","세븐일레븐 전국 매장"],["구성","리스 + 헬로키티 인형(자석 탈부착) + 스낵"],["재고","점포별 입고·재고 상이, 세븐앱 재고찾기"]],"card_slides":[{"type":"cover","layout":"cover","tag":"크리스마스 홈데코","title":"리스에 키티\n얼굴이 붙는다","subtitle":"자석으로 떼었다 붙였다, 54,900원"},{"type":"table","layout":"table","title":"세븐일레븐 키티 굿즈 4종","note":"2026.12.09 출시 · 전국 매장"},{"type":"detail","layout":"detail","title":"실물 포인트 3가지","bullets":["초록 리스 가운데 헬로키티 얼굴 인형이 자석으로 탈부착","인형만 떼어 벽걸이 소품처럼 따로 사용 가능","스낵이 함께 들어 있어 연말 선물·홈파티용"]},{"type":"guide","layout":"guide","title":"헛걸음 줄이는 재고 확인","steps":["세븐일레븐 앱 → 재고찾기","상품명 검색 후 주변 점포 3곳 추리기","방문 전 전화로 남은 수량 확인"]},{"type":"cta","layout":"cta","title":"댓글에 [키티] 남겨주세요","body":"재고 조회 링크와 판매처 바로가기를 DM으로 보내드려요"}],"note":"세븐일레븐이 2026-12-09 공개한 크리스마스 기획 굿즈 4종 중 하나입니다."},{"id":"seven-keyring-set","date":"2026-12-09","date_label":"12.09 출시","badge":"신상","category":"굿즈","title":"헬로키티 산타·눈사람 봉제인형 키링","subtitle":"산타 복장과 눈사람 헬로키티, 2종 각 19,900원","store":"세븐일레븐","price":"각 19,900원","icon":"🎅","link":"https://www.chosun.com/economy/market_trend/2026/12/09/MQ3DANRSGZRWIM3CGZSWEMRVGY/","link_label":"출시 보도 (조선비즈)","coupang_keyword":"헬로키티 봉제인형 키링","tags":["크리스마스","키링","선물"],"sale_method":"현장 판매","sale_note":"전국 매장, 스낵 포함 기획","channel_type":"offline","dday":{"type":"ongoing","from":"2026-12-09"},"price_table":[{"name":"헬로키티 산타 봉제인형키링세트","released":"12.09","price":"19,900원","channel":"오프라인"},{"name":"헬로키티 눈사람 봉제인형키링세트","released":"12.09","price":"19,900원","channel":"오프라인"},{"name":"2종 함께 구매","released":"12.09","price":"39,800원","channel":"오프라인"}],"channels":[{"label":"세븐일레븐 공식 앱 (재고찾기)","url":"https://www.7-eleven.co.kr/"},{"label":"출시 보도 (조선비즈)","url":"https://www.chosun.com/economy/market_trend/2026/12/09/MQ3DANRSGZRWIM3CGZSWEMRVGY/"}],"stock_guide":{"app":"세븐일레븐 앱","steps":["앱 재고찾기에서 '헬로키티 산타' · '헬로키티 눈사람' 각각 검색","2종은 따로 입고되므로 재고도 따로 확인","매장 진열대보다 창고 재고가 남은 경우가 있어 직원에게 문의"],"tip":"키링 2종은 같은 점포에 둘 다 들어오지 않는 경우가 있어요. 한 곳에서 안 보이면 다른 점포도 확인해 보세요."},"specs":[["가격","각 19,900원 (2종 모두 39,800원)"],["출시","2026.12.09"],["판매처","세븐일레븐 전국 매장"],["구성","산타 봉제인형 키링 + 스낵 / 눈사람 봉제인형 키링 + 스낵"],["재고","점포별 입고·재고 상이, 세븐앱 재고찾기"]],"card_slides":[{"type":"cover","layout":"cover","tag":"2만원 이하 선물","title":"산타 키티\n눈사람 키티","subtitle":"각 19,900원, 둘 다 사면 39,800원"},{"type":"table","layout":"table","title":"키링 2종 가격표","note":"2026.12.09 출시 · 전국 매장"},{"type":"detail","layout":"detail","title":"실물 포인트 3가지","bullets":["빨간 산타 복장과 하얀 눈사람 모습 2종","가방·백팩·트리에 다는 연말 한정 디자인","스낵이 함께 들어 있는 기획 구성"]},{"type":"guide","layout":"guide","title":"2종 다 모으는 방법","steps":["앱에서 산타·눈사람을 각각 검색","점포별로 들어온 종류가 달라 두 곳 이상 확인","진열대에 없으면 직원에게 재고 문의"]},{"type":"cta","layout":"cta","title":"댓글에 [키티] 남겨주세요","body":"재고 조회 링크와 판매처 바로가기를 DM으로 보내드려요"}],"note":"세븐일레븐 크리스마스 기획 굿즈 4종 중 키링 2종입니다."},{"id":"seven-diary","date":"2026-11-28","date_label":"11.28 출시 · 2차 12.23","badge":"완판 · 2차","category":"편의점·마트","title":"산리오캐릭터즈 헬로키티 다이어리","subtitle":"A5 192페이지 만년형 + 투명 PET 스티커 1장","store":"세븐일레븐","price":"9,900원","icon":"📔","link":"https://www.yna.co.kr/view/AKR20261209026900030","link_label":"완판·2차 일정 보도 (연합뉴스)","coupang_keyword":"헬로키티 다이어리 2027 만년형","tags":["문구","만년형","가성비"],"sale_method":"선착순","sale_note":"1차 6만 개 완판, 2차 12월 23일","channel_type":"offline","dday":{"type":"upcoming","from":"2026-12-23","label":"2차"},"price_table":[{"name":"헬로키티 다이어리 (1차)","released":"11.28","price":"9,900원","channel":"오프라인"},{"name":"헬로키티 다이어리 2차 물량","released":"12.23","price":"9,900원","channel":"오프라인"},{"name":"구성","released":"-","price":"스티커 1장 포함","channel":"-"}],"channels":[{"label":"세븐일레븐 공식 앱 (재고찾기)","url":"https://www.7-eleven.co.kr/"},{"label":"완판·2차 일정 보도 (연합뉴스)","url":"https://www.yna.co.kr/view/AKR20261209026900030"}],"stock_guide":{"app":"세븐일레븐 앱","steps":["2차 물량은 2026-12-23 입고 예정, 당일 앱 재고찾기부터 확인","'헬로키티 다이어리' 검색 후 주변 점포 재고 표시 확인","입고 당일 오전에 매장 전화로 수량 확인"],"tip":"1차는 일주일 만에 6만 개가 완판됐어요. 2차도 같은 물량 규모로 공지되지 않아 당일 오전이 승부처입니다."},"specs":[["가격","9,900원"],["출시","2026.11.28 (1차) / 2026.12.23 (2차 물량)"],["규격","A5 148×210mm · 96매 192페이지"],["구성","먼슬리 26P · 위클리 126P · 노트 38P + 투명 스티커 1장"],["재고","1차 6만 개 완판, 2차는 12월 23일"]],"card_slides":[{"type":"cover","layout":"cover","tag":"완판 · 2차 대기","title":"9,900원\n키티 다이어리","subtitle":"6만 개 완판, 2차는 12월 23일"},{"type":"table","layout":"table","title":"다이어리 가격·일정","note":"2026.11.28 1차 · 12.23 2차"},{"type":"detail","layout":"detail","title":"실물 포인트 3가지","bullets":["날짜를 직접 쓰는 만년형이라 2027년에도 그대로","먼슬리 26P + 위클리 126P + 노트 38P 구성","투명 PET 스티커 1장 포함, 다꾸 용품 따로 필요 없음"]},{"type":"guide","layout":"guide","title":"2차 물량 잡는 순서","steps":["12월 23일 아침 앱 재고찾기 오픈","주변 점포 3곳 재고 비교","전화 확인 후 바로 방문"]},{"type":"cta","layout":"cta","title":"댓글에 [키티] 남겨주세요","body":"2차 일정과 재고 조회 링크를 DM으로 보내드려요"}],"note":"가격 9,900원은 세븐일레븐 상품 안내 기준입니다. 2차 물량은 1차와 같은 만년형 구성·같은 가격으로 2026-12-23 출시 예정입니다."},{"id":"seven-tiramisu","date":"2026-12-09","date_label":"12.09 현장 판매","badge":"현장판매","category":"카페·푸드","title":"헬로키티 하트 티라미수 2종","subtitle":"오리지널·딸기우유, 하트 숟가락으로 깨 먹는 케이크","store":"세븐일레븐","price":"각 16,500원","icon":"🍰","link":"https://www.yna.co.kr/view/AKR20261209026900030","link_label":"현장 판매 보도 (연합뉴스)","coupang_keyword":"헬로키티 하트 티라미수","tags":["케이크","크리스마스","디저트"],"sale_method":"현장 판매","sale_note":"사전예약은 12.07 종료, 12.09부터 매장 판매","channel_type":"offline","dday":{"type":"ongoing","from":"2026-12-09"},"price_table":[{"name":"헬로키티 하트 티라미수 오리지널","released":"12.09","price":"16,500원","channel":"오프라인"},{"name":"헬로키티 하트 티라미수 딸기우유","released":"12.09","price":"16,500원","channel":"오프라인"},{"name":"사전예약가 (종료)","released":"11.23~12.07","price":"14,900원","channel":"세븐앱"}],"channels":[{"label":"세븐일레븐 공식 앱","url":"https://www.7-eleven.co.kr/"},{"label":"현장 판매 보도 (연합뉴스)","url":"https://www.yna.co.kr/view/AKR20261209026900030"}],"stock_guide":{"app":"세븐일레븐 앱","steps":["앱 재고찾기에서 '헬로키티 하트 티라미수' 검색","냉장 디저트라 점포별 입고일이 다름","방문 전 전화로 오늘 입고 여부 확인"],"tip":"사전예약 2만 개가 완판된 상품이라 매장 물량도 빨리 빠집니다. 입고 요일을 물어보면 헛걸음이 줄어요."},"specs":[["가격","각 16,500원 (사전예약가 14,900원은 종료)"],["현장 판매","2026.12.09부터 전국 점포"],["판매처","세븐일레븐 매장"],["구성","오리지널·딸기우유 2종, 하트 숟가락 포함"],["재고","점포별 순차 입고, 물량 소진 시 종료"]],"card_slides":[{"type":"cover","layout":"cover","tag":"크리스마스 디저트","title":"하트 티라미수\n키티 에디션","subtitle":"하트 숟가락으로 톡 깨 먹는 재미"},{"type":"table","layout":"table","title":"티라미수 2종 가격","note":"2026.12.09부터 매장 판매"},{"type":"detail","layout":"detail","title":"실물 포인트 3가지","bullets":["오리지널(빨강)·딸기우유(분홍) 2종","사전예약 2만 개 조기 완판, 보냉백은 예약자 한정","1~2인용 소용량, 홈파티 메인 케이크로는 작음"]},{"type":"guide","layout":"guide","title":"오늘 입고 확인 순서","steps":["앱에서 '하트 티라미수' 재고 검색","냉장 진열대 대신 계산대 옆 확인","입고 요일을 직원에게 문의"]},{"type":"cta","layout":"cta","title":"댓글에 [키티] 남겨주세요","body":"재고 조회 링크와 판매처 바로가기를 DM으로 보내드려요"}],"note":"사전예약(2026-11-23~12-07)은 종료됐고, 2026-12-09부터 정가 16,500원에 매장 판매 중입니다."},{"id":"sb-dante-tumbler","date":"2026-12-02","date_label":"12.02 2차 MD","badge":"품절주의","category":"카페·푸드","title":"스위트 헬로키티 단테 텀블러 591ml","subtitle":"초록 리본 2차 MD, 눈 내리는 겨울 일러스트와 참 장식","store":"스타벅스","price":"53,000원","icon":"🥤","link":"https://www.shinsegaegroupnewsroom.com/starbucks-x-hello-kitty-christmas-promotion/","link_label":"협업 공식 발표 (신세계그룹 뉴스룸)","coupang_keyword":"헬로키티 텀블러","tags":["텀블러","크리스마스","한정"],"sale_method":"선착순","sale_note":"온·오프라인 동시, 같은 품목 1인 1개","channel_type":"both","dday":{"type":"until","from":"2026-11-19","to":"2026-12-31"},"price_table":[{"name":"SS 스위트 헬로키티 단테 텀블러 591ml","released":"12.02","price":"53,000원","channel":"온·오프라인"},{"name":"SS 스위트 헬로키티 조이 콜드컵 710ml","released":"12.02","price":"52,000원","channel":"온·오프라인"},{"name":"스위트 헬로키티 세라믹 머그 355ml","released":"12.02","price":"30,000원","channel":"온·오프라인"},{"name":"스위트 그린리본 헬로키티 인형","released":"12.02","price":"47,000원","channel":"온·오프라인"},{"name":"스위트 헬로키티 토트백","released":"12.02","price":"49,000원","channel":"온·오프라인"},{"name":"스위트 헬로키티 미니 오너먼트 세트 3P","released":"12.02","price":"42,000원","channel":"온·오프라인"}],"channels":[{"label":"스타벅스 코리아 (앱·온라인 스토어)","url":"https://www.starbucks.co.kr/"},{"label":"협업 공식 발표 (신세계그룹 뉴스룸)","url":"https://www.shinsegaegroupnewsroom.com/starbucks-x-hello-kitty-christmas-promotion/"}],"stock_guide":{"app":"스타벅스 앱","steps":["앱 → 온라인 스토어 → 텀블러 카테고리에서 품목 검색","매장은 공지의 'MD 미판매 매장' 목록 먼저 확인","매장별 재고는 공개되지 않아 오픈 시간에 맞춰 방문"],"tip":"출시 당일 오전 7시 8분에 단테 텀블러·조이 콜드컵·토트백이 품절 표시가 났어요. 재입고는 12월 11일 10시 추가 판매처럼 공지로만 안내됩니다."},"specs":[["가격","53,000원"],["출시","2026.12.02 (2차 MD 12종)"],["기간","2026.11.19~12.31 프로모션"],["판매처","스타벅스 앱 온라인 스토어·전국 매장·카카오 선물하기 등 8개 채널"],["구매 제한","같은 품목 1인 1개 (매장 1회·온라인 ID당)"]],"card_slides":[{"type":"cover","layout":"cover","tag":"스타벅스 2차 MD","title":"그린 리본\n키티 텀블러","subtitle":"591ml · 53,000원, 온라인은 당일 품절"},{"type":"table","layout":"table","title":"2차 MD 가격표","note":"2026.12.02 출시 · 11.19~12.31"},{"type":"detail","layout":"detail","title":"실물 포인트 3가지","bullets":["1차 빨간 리본과 다른 초록 리본 콘셉트","눈 내리는 겨울 풍경 일러스트 + 참 장식","온라인 구매분은 매장 교환·환불 불가"]},{"type":"guide","layout":"guide","title":"매장 재고 확인 순서","steps":["공지에서 MD 미판매 매장 목록 확인","스타벅스 앱 온라인 스토어 재고 먼저 확인","오픈 시간에 맞춰 매장 방문"]},{"type":"cta","layout":"cta","title":"댓글에 [키티] 남겨주세요","body":"재입고 소식과 판매 채널 링크를 DM으로 보내드려요"}],"note":"스타벅스 코리아 2차 MD 공지 기준 가격입니다. 12월 11일 오전 10시에 1·2차 MD 중 12종 추가 판매가 진행됐고, 스노우볼 데미 머그는 12월 중 출시 예정입니다."},{"id":"oy-esnature-toner","date":"2026-10-01","date_label":"10.01~12.31 기획전","badge":"기획전","category":"뷰티·리빙","title":"에스네이처 아쿠아 오아시스 토너 300ml 기획","subtitle":"산리오/헬로키티 기획, 크림 30ml + 말랑스티커 증정","store":"올리브영","price":"18,900원","icon":"🧴","link":"https://www.oliveyoung.co.kr/store/planshop/getPlanShopDetail.do?dispCatNo=500000100019529","link_label":"올리브영 기획전 (공식)","coupang_keyword":"에스네이처 아쿠아 오아시스 토너","tags":["스킨케어","콜라보","기획세트"],"sale_method":"온·오프라인","sale_note":"기획전 12.31까지, 매장·온라인 재고 상이","channel_type":"both","dday":{"type":"until","from":"2026-10-01","to":"2026-12-31"},"price_table":[{"name":"아쿠아 오아시스 토너 300ml 기획 (+크림 30ml·스티커)","released":"10.01","price":"18,900원 (정가 25,000원)","channel":"온·오프라인"},{"name":"아쿠아 오아시스 수분 젤크림 90ml 기획 (+러기지택)","released":"10.01","price":"22,900원 (정가 34,000원)","channel":"온·오프라인"}],"channels":[{"label":"올리브영 기획전 페이지","url":"https://www.oliveyoung.co.kr/store/planshop/getPlanShopDetail.do?dispCatNo=500000100019529"},{"label":"올리브영 공식 사이트","url":"https://www.oliveyoung.co.kr/store/main/main.do"}],"stock_guide":{"app":"올리브영 앱","steps":["올리브영 앱에서 상품명 검색","상품 페이지의 '매장 재고'에서 가까운 매장 확인","'오늘드림' 가능 매장이면 당일 수령 가능"],"tip":"기획전은 12월 31일까지예요. 기획 구성이 품절되면 단품만 남는 경우가 있어 구성품을 꼭 확인하세요."},"specs":[["판매가","18,900원 (정가 25,000원)"],["기간","2026.10.01~12.31 기획전"],["판매처","올리브영 온·오프라인"],["구성","토너 300ml + 크림 30ml + 말랑스티커"],["재고","매장·온라인 재고 상이, 일부 품목 일시품절"]],"card_slides":[{"type":"cover","layout":"cover","tag":"올리브영 기획전","title":"키티 토너\n18,900원","subtitle":"토너 300ml + 크림 30ml + 말랑스티커"},{"type":"table","layout":"table","title":"기획 2종 가격표","note":"2026.10.01~12.31"},{"type":"detail","layout":"detail","title":"실물 포인트 3가지","bullets":["올리브영 단독 산리오 콜라보 기획전 상품","정가 25,000원에서 18,900원으로 내려온 구성","같은 라인 젤크림 기획은 22,900원(정가 34,000원)"]},{"type":"guide","layout":"guide","title":"매장 재고 확인 순서","steps":["올리브영 앱에서 상품 검색","상품 페이지 '매장 재고' 확인","'오늘드림' 매장이면 당일 수령"]},{"type":"cta","layout":"cta","title":"댓글에 [키티] 남겨주세요","body":"기획전 링크와 재고 확인 방법을 DM으로 보내드려요"}],"note":"2026-12-12 올리브영 기획전 페이지에 표시된 가격 기준입니다."},{"id":"daiso-pocket-keyholder","date":"2026-12-12","date_label":"상시 판매 · 12.12 확인","badge":"1,500원","category":"굿즈","title":"산리오 헬로키티 포켓 키홀더 3종","subtitle":"카드 한 장 들어가는 뒤 포켓 + 볼체인, 1,500원","store":"다이소","price":"1,500원","icon":"🗝️","link":"https://www.daisomall.co.kr/pd/pdr/SCR_PDR_0001?pdNo=363033049","link_label":"다이소몰 상품 (공식)","coupang_keyword":"헬로키티 키홀더 카드 포켓","tags":["가성비","키홀더","상시"],"sale_method":"상시 판매","sale_note":"출시일 공지 없음, 매장 상시 진열","channel_type":"offline","dday":{"type":"always"},"price_table":[{"name":"포켓 키홀더 핑크 (품번 363033050)","released":"상시","price":"1,500원","channel":"오프라인"},{"name":"포켓 키홀더 블랙 (품번 363033049)","released":"상시","price":"1,500원","channel":"오프라인"},{"name":"포켓 키홀더 레드 (품번 363033048)","released":"상시","price":"1,500원","channel":"오프라인"}],"channels":[{"label":"다이소몰 상품 페이지","url":"https://www.daisomall.co.kr/pd/pdr/SCR_PDR_0001?pdNo=363033049"}],"stock_guide":{"app":"다이소몰","steps":["다이소몰에서 품번(363033049 등)으로 검색","가까운 매장에 재고 문의 (매장별 입고 상이)","온라인 구매 시 배송비 확인"],"tip":"1,500원 상품이라 온라인 주문은 배송비가 더 클 수 있어요. 매장 방문이 낫습니다."},"specs":[["가격","1,500원 (개당)"],["품번","363033050 핑크 · 363033049 블랙 · 363033048 레드"],["판매처","다이소 매장·다이소몰"],["크기","약 8.6 × 5.4cm"],["재고","매장별 입고 상이"]],"card_slides":[{"type":"cover","layout":"cover","tag":"1,500원 가성비","title":"1,500원\n키티 키홀더","subtitle":"카드가 들어가는 뒤 포켓, 3가지 색"},{"type":"table","layout":"table","title":"색상·품번 정리","note":"상시 판매 · 2026.12.12 확인"},{"type":"detail","layout":"detail","title":"실물 포인트 3가지","bullets":["헬로키티를 뒤집으면 카드 수납 포켓이 나옴","가방·파우치에 볼체인으로 연결","핑크·블랙·레드 3색, 품번이 각각 다름"]},{"type":"guide","layout":"guide","title":"매장에서 찾는 방법","steps":["다이소몰에서 품번으로 검색","매장 문의 전 품번 메모","온라인은 배송비가 상품값보다 클 수 있음"]},{"type":"cta","layout":"cta","title":"댓글에 [키티] 남겨주세요","body":"품번과 다이소몰 링크를 DM으로 보내드려요"}],"note":"출시일이 따로 공지되지 않은 상시 판매 상품이라, 날짜는 마지막 확인일(2026-12-12)로 표기했습니다."},{"id":"cu-star-jelly","date":"2026-10-29","date_label":"10.29 출시 · 2+1 ~12.31","badge":"2+1","category":"편의점·마트","title":"서주 산리오별빛젤리","subtitle":"야광 띠부씰 20종 + 시크릿 5종, 2+1 행사 중","store":"CU","price":"2,500원","icon":"🍬","link":"https://cu.bgfretail.com/product/view.do?category=product&gdIdx=28355","link_label":"CU 상품 (공식)","coupang_keyword":"산리오 별빛젤리 띠부씰","tags":["젤리","띠부씰","2+1"],"sale_method":"상시 판매","sale_note":"2+1 행사 12.01~12.31, 편의점 4사 동시","channel_type":"offline","dday":{"type":"until","from":"2026-10-29","to":"2026-12-31","label":"행사 종료"},"price_table":[{"name":"서주 산리오별빛젤리","released":"10.29","price":"2,500원","channel":"오프라인"},{"name":"2+1 적용 시","released":"12.01~12.31","price":"개당 1,670원","channel":"오프라인"}],"channels":[{"label":"CU 상품 페이지","url":"https://cu.bgfretail.com/product/view.do?category=product&gdIdx=28355"},{"label":"CU 공식 사이트","url":"https://cu.bgfretail.com/"}],"stock_guide":{"app":"포켓CU","steps":["포켓CU 앱에서 '산리오별빛젤리' 검색","상품 페이지에서 행사·매장 재고 확인","GS25는 우리동네GS, 세븐일레븐은 세븐일레븐 앱에서도 확인"],"tip":"편의점 4사가 같은 2+1 행사를 해요. 띠부씰 랜덤이라 같은 상품을 여러 개 사는 게 유리합니다."},"specs":[["가격","2,500원 (2+1 시 개당 1,670원)"],["출시","2026.10.29"],["행사","2+1 · 2026.12.01~12.31"],["판매처","CU (이마트24·GS25·세븐일레븐도 2+1 행사)"],["구성","별·달 모양 젤리 + 산리오 야광 띠부씰 20종 + 시크릿 5종"]],"card_slides":[{"type":"cover","layout":"cover","tag":"편의점 2+1","title":"산리오\n별빛젤리","subtitle":"띠부씰 20종 + 시크릿 5종, 지금 2+1"},{"type":"table","layout":"table","title":"가격·행사 정리","note":"2026.12.01~12.31 2+1"},{"type":"detail","layout":"detail","title":"실물 포인트 3가지","bullets":["별·달 모양 말랑쫀득 젤리","야광 띠부씰 20종, 시크릿 5종이 숨어 있음","2+1이라 개당 1,670원꼴"]},{"type":"guide","layout":"guide","title":"띠부씰 모으는 순서","steps":["포켓CU에서 행사·재고 확인","2+1이라 3개씩 구매","GS25는 우리동네GS에서 동일 행사 확인"]},{"type":"cta","layout":"cta","title":"댓글에 [키티] 남겨주세요","body":"행사 링크와 재고 확인 방법을 DM으로 보내드려요"}],"note":"가격·행사 정보는 2026-12-09 CU 공식 확인 기준입니다. 매장마다 행사 적용이 다를 수 있습니다."}]}</script>
 
 <script>
-const SAMPLE_DATA = {
-  seasonTag: "2026.12 HELLO KITTY DROP",
-  coverTitle: "12월 헬로키티 신상\n가격·발매일 총정리",
-  coverSub: "세븐일레븐 한정 굿즈부터 12/23 다이어리 2차까지",
-  ctaKeyword: "키티",
-  ctaDesc: "댓글에 '키티' 남기면\n매장 재고조회 & 구매링크 바로 보내드려요",
-  items: [
-    { date:"12/09", store:"세븐일레븐", method:"현장", name:"산타/눈사람 키링세트", price:"19,900원", note:"스낵 동봉 · 일 2~4개 소량 순차 입고", emoji:"🎅" },
-    { date:"12/09", store:"세븐일레븐", method:"현장", name:"리스인형 과자세트", price:"54,900원", note:"자석 탈부착 얼굴 인형 · 벽걸이 리스", emoji:"🎄" },
-    { date:"12/09", store:"세븐일레븐", method:"현장", name:"트리쿠션 과자세트", price:"75,900원", note:"입체 트리 인테리어 쿠션 굿즈", emoji:"🧸" },
-    { date:"12/09", store:"세븐일레븐", method:"현장", name:"하트 티라미수 2종", price:"16,500원", note:"사전예약 완판 후 냉장 코너 현장 전개", emoji:"🍰" },
-    { date:"12/11", store:"컬리 단독", method:"온라인", name:"릴팡 내열유리용기 5종", price:"15,000원~", note:"500ml~2.3L 핑거플립 뚜껑 샛별배송", emoji:"🫙" },
-    { date:"12/23", store:"세븐일레븐", method:"재출시", name:"만년형 다이어리 (2차)", price:"9,900원", note:"1차 6만 개 완판 모델 재입고", emoji:"📒" }
-  ]
-};
+(function () {
+  "use strict";
 
-document.getElementById("jsonInput").value = JSON.stringify(SAMPLE_DATA, null, 2);
+  var W = 1080, H = 1350;
+  var FONT = '"Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif';
+  var EMOJI = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
 
-const W = 1080, H = 1350;
-let canvases = [];
+  var PAL = {
+    dark:  { bg:"#16171b", bg2:"#21232c", ink:"#ffffff", sub:"#b7bac7", muted:"#7f8493",
+             line:"rgba(255,255,255,.10)", card:"rgba(255,255,255,.05)", chip:"rgba(255,255,255,.08)" },
+    light: { bg:"#fdf7fa", bg2:"#ffe6ef", ink:"#1a1219", sub:"#5f5866", muted:"#8b8290",
+             line:"rgba(20,10,15,.12)", card:"rgba(255,255,255,.72)", chip:"rgba(255,77,141,.10)" }
+  };
 
-function roundRect(ctx, x, y, w, h, r, fill, stroke) {
-  ctx.beginPath();
-  ctx.roundRect(x, y, w, h, r);
-  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke(); }
-}
+  var canvas = document.getElementById("card");
+  var ctx = canvas.getContext("2d");
+  var el = {
+    itemSelect: document.getElementById("itemSelect"),
+    jsonInput: document.getElementById("jsonInput"),
+    applyJson: document.getElementById("applyJson"),
+    tabs: document.getElementById("slideTabs"),
+    layoutSelect: document.getElementById("layoutSelect"),
+    fields: document.getElementById("fields"),
+    handle: document.getElementById("fHandle"),
+    brand: document.getElementById("fBrand"),
+    accent: document.getElementById("fAccent"),
+    theme: document.getElementById("fTheme"),
+    dday: document.getElementById("fDday"),
+    hub: document.getElementById("fHub"),
+    pageStart: document.getElementById("fPageStart"),
+    showPage: document.getElementById("fShowPage"),
+    saveOne: document.getElementById("saveOne"),
+    saveAll: document.getElementById("saveAll"),
+    reset: document.getElementById("resetSlides"),
+    fontDot: document.getElementById("fontDot"),
+    fontStatus: document.getElementById("fontStatus"),
+    toast: document.getElementById("toast")
+  };
 
-function drawHeader(ctx, tag, pageNum) {
-  roundRect(ctx, 72, 72, 380, 52, 26, "#22252e", "#2e323e");
-  ctx.fillStyle = "#ff6b93";
-  ctx.font = "700 22px Pretendard, sans-serif";
-  ctx.fillText(tag, 100, 106);
-  ctx.fillStyle = "#6b7280";
-  ctx.font = "700 24px Pretendard, sans-serif";
-  ctx.textAlign = "right";
-  ctx.fillText(`${pageNum} / 4`, W - 72, 106);
-  ctx.textAlign = "left";
-}
+  var FALLBACK = {};
+  try { FALLBACK = JSON.parse(document.getElementById("fallback-data").textContent || "{}"); } catch (e) { FALLBACK = {}; }
 
-function renderAll() {
-  let data;
-  try {
-    data = JSON.parse(document.getElementById("jsonInput").value);
-  } catch(e) {
-    alert("JSON 형식이 올바르지 않습니다: " + e.message);
-    return;
+  var state = {
+    items: [], byId: {}, item: null,
+    slides: [], index: 0,
+    theme: "dark", accent: "#ff4d8d", handle: "@your_account",
+    brand: "HELLO KITTY 신상", hub: "", ddayText: "", pageStart: 1, showPage: true
+  };
+
+  var imgCache = {};
+
+  /* ---------- 유틸 ---------- */
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function rgba(hex, a) {
+    var h = String(hex || "#ff4d8d").replace("#", "");
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    var n = parseInt(h, 16);
+    if (isNaN(n)) n = 0xff4d8d;
+    return "rgba(" + ((n >> 16) & 255) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + a + ")";
+  }
+  function toast(msg) {
+    el.toast.textContent = msg;
+    el.toast.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { el.toast.classList.remove("show"); }, 2200);
+  }
+  function todayLocal() { var d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+  function parseD(s) {
+    if (!s) return null;
+    var p = String(s).split("-").map(Number);
+    if (p.length !== 3 || !p[0]) return null;
+    return new Date(p[0], p[1] - 1, p[2]);
+  }
+  function diffDays(a, b) { return Math.round((a.getTime() - b.getTime()) / 86400000); }
+
+  function ddayInfo(it) {
+    var d = (it && it.dday) || {};
+    var t = todayLocal();
+    var from = parseD(d.from), to = parseD(d.to);
+    var pre = d.label ? d.label + " " : "";
+    if (d.type === "always" || (!from && !to)) return d.type === "always" ? "상시 판매" : "진행 중";
+    if (to) {
+      var left = diffDays(to, t);
+      if (left < 0) return "종료";
+      if (left === 0) return pre + "D-DAY";
+      return pre + "D-" + left;
+    }
+    var since = diffDays(t, from);
+    if (since < 0) return (d.label ? d.label + " " : "오픈 ") + "D" + since;
+    if (since === 0) return "오늘 시작";
+    return "진행 중 D+" + since;
   }
 
-  const box = document.getElementById("previews");
-  box.innerHTML = "";
-  canvases = [];
+  /* ---------- 캔버스 헬퍼 ---------- */
+  function setFont(size, weight, emoji) {
+    ctx.font = (weight || 500) + " " + size + "px " + (emoji ? EMOJI : FONT);
+  }
+  function roundRect(x, y, w, h, r) {
+    var rr = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    if (ctx.roundRect) { ctx.roundRect(x, y, w, h, rr); return; }
+    ctx.moveTo(x + rr, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rr);
+    ctx.arcTo(x + w, y + h, x, y + h, rr);
+    ctx.arcTo(x, y + h, x, y, rr);
+    ctx.arcTo(x, y, x + w, y, rr);
+    ctx.closePath();
+  }
+  function wrapText(text, maxW) {
+    var lines = [];
+    String(text == null ? "" : text).split("\n").forEach(function (para) {
+      if (!para) { lines.push(""); return; }
+      var line = "";
+      for (var i = 0; i < para.length; i++) {
+        var ch = para.charAt(i), test = line + ch;
+        if (ctx.measureText(test).width > maxW && line) { lines.push(line); line = ch; }
+        else line = test;
+      }
+      lines.push(line);
+    });
+    return lines;
+  }
+  function drawLines(lines, x, y, lineH, align) {
+    ctx.textAlign = align || "left";
+    ctx.textBaseline = "top";
+    lines.forEach(function (ln, i) { ctx.fillText(ln, x, y + i * lineH); });
+    return y + lines.length * lineH;
+  }
+  /* 자동 축소: 최대 줄 수에 맞춰 폰트 크기를 줄인다 */
+  function fitText(text, maxW, maxLines, startSize, weight, minSize) {
+    var size = startSize, lines;
+    while (true) {
+      setFont(size, weight);
+      lines = wrapText(text, maxW);
+      if (lines.length <= maxLines || size <= minSize) break;
+      size -= 4;
+    }
+    return { size: size, lines: lines };
+  }
 
-  for (let i = 1; i <= 4; i++) {
-    const wrap = document.createElement("div");
-    wrap.className = "card-wrap";
-    const c = document.createElement("canvas");
-    c.width = W;
-    c.height = H;
-    const ctx = c.getContext("2d");
+  function pill(text, x, y, opts) {
+    var o = opts || {};
+    var size = o.size || 24, padX = o.padX || 18, h = o.h || (size + 24);
+    setFont(size, o.weight || 800);
+    var w = ctx.measureText(text).width + padX * 2;
+    var bx = o.align === "right" ? x - w : x;
+    if (o.fill) { ctx.fillStyle = o.fill; roundRect(bx, y, w, h, h / 2); ctx.fill(); }
+    if (o.stroke) { ctx.strokeStyle = o.stroke; ctx.lineWidth = 1.5; roundRect(bx, y, w, h, h / 2); ctx.stroke(); }
+    ctx.fillStyle = o.color || "#fff";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(text, bx + w / 2, y + h / 2 + 1);
+    return { x: bx, y: y, w: w, h: h };
+  }
 
-    // 배경
-    ctx.fillStyle = "#121316";
-    ctx.fillRect(0, 0, W, H);
-    drawHeader(ctx, data.seasonTag, i);
+  /* ---------- 이미지 ---------- */
+  function getImg(src) {
+    if (!src) return null;
+    if (!imgCache[src]) {
+      var im = new Image();
+      if (/^https?:/i.test(src)) im.crossOrigin = "anonymous";
+      im.onload = function () { draw(); };
+      im.onerror = function () { imgCache[src] = "error"; };
+      im.src = src;
+      imgCache[src] = im;
+    }
+    var cached = imgCache[src];
+    if (cached === "error") return null;
+    return (cached.complete && cached.naturalWidth) ? cached : null;
+  }
+  function drawImageCover(img, x, y, w, h, r) {
+    ctx.save();
+    roundRect(x, y, w, h, r); ctx.clip();
+    var ir = img.width / img.height, br = w / h, sw, sh, sx, sy;
+    if (ir > br) { sh = img.height; sw = sh * br; sx = (img.width - sw) / 2; sy = 0; }
+    else { sw = img.width; sh = sw / br; sx = 0; sy = (img.height - sh) / 2; }
+    ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+    ctx.restore();
+    ctx.strokeStyle = rgba(state.accent, 0.35); ctx.lineWidth = 2;
+    roundRect(x, y, w, h, r); ctx.stroke();
+  }
+  function emojiCircle(emoji, cx, cy, r, p) {
+    ctx.save();
+    var g = ctx.createRadialGradient(cx - r * 0.3, cy - r * 0.35, r * 0.2, cx, cy, r);
+    g.addColorStop(0, p.card); g.addColorStop(1, rgba(state.accent, 0.10));
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fillStyle = g; ctx.fill();
+    ctx.lineWidth = 3; ctx.strokeStyle = rgba(state.accent, 0.55); ctx.stroke();
+    ctx.direction = "ltr";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    setFont(Math.round(r * 1.02), 400, true);
+    ctx.fillText(emoji || "🎀", cx, cy + r * 0.05);
+    ctx.restore();
+  }
 
-    // 슬라이드 1: 아이즈매거진식 강렬한 비주얼 후킹 표지
-    if (i === 1) {
-      roundRect(ctx, 72, 180, W - 144, 600, 36, "#1c1e26", "#2a2d38");
-      ctx.font = "160px sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("🎀", W / 2, 510);
-      ctx.textAlign = "left";
+  /* ---------- 기본 페인트 ---------- */
+  function paintBase(p) {
+    var g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, p.bg); g.addColorStop(1, p.bg2);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
 
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "800 68px Pretendard, sans-serif";
-      const lines = data.coverTitle.split("\n");
-      lines.forEach((line, idx) => ctx.fillText(line, 72, 890 + idx * 88));
+    var rg = ctx.createRadialGradient(W * 0.86, -90, 0, W * 0.86, -90, 780);
+    rg.addColorStop(0, rgba(state.accent, 0.30)); rg.addColorStop(1, rgba(state.accent, 0));
+    ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
 
-      ctx.fillStyle = "#9ca3af";
-      ctx.font = "500 32px Pretendard, sans-serif";
-      ctx.fillText(data.coverSub, 72, 1120);
+    ctx.fillStyle = state.theme === "dark" ? "rgba(255,255,255,.05)" : "rgba(20,10,15,.07)";
+    for (var y = 44; y < H; y += 52) {
+      for (var x = 44; x < W; x += 52) {
+        ctx.beginPath(); ctx.arc(x, y, 1.5, 0, 6.2832); ctx.fill();
+      }
+    }
+  }
+  function drawBrand(p) {
+    ctx.beginPath(); ctx.arc(80, 96, 7, 0, 6.2832); ctx.fillStyle = state.accent; ctx.fill();
+    setFont(26, 700); ctx.fillStyle = p.sub; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+    ctx.fillText(state.brand || "", 100, 97);
+    setFont(24, 600); ctx.fillStyle = p.muted; ctx.textAlign = "right";
+    ctx.fillText(state.handle || "", W - 72, 97);
+  }
+  function drawFooter(p) {
+    ctx.strokeStyle = p.line; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(72, H - 96); ctx.lineTo(W - 72, H - 96); ctx.stroke();
 
-      roundRect(ctx, 72, 1190, 360, 68, 34, "#ff4d79");
-      ctx.fillStyle = "#fff";
-      ctx.font = "800 28px Pretendard, sans-serif";
-      ctx.fillText("넘겨서 가격표 보기 →", 108, 1234);
+    var it = state.item || {};
+    var src = "출처 · " + (it.store || "판매처 확인") + (it.date_label ? " / " + it.date_label : "");
+    setFont(21, 500); ctx.fillStyle = p.muted; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+    var maxW = state.showPage ? 760 : 936;
+    var lines = wrapText(src, maxW);
+    ctx.fillText(lines[0] || "", 72, H - 58);
+
+    if (state.showPage) {
+      var num = (Number(state.pageStart) || 1) + state.index;
+      setFont(22, 700); ctx.fillStyle = p.muted; ctx.textAlign = "right";
+      ctx.fillText(pad2(num) + " / " + pad2((Number(state.pageStart) || 1) + state.slides.length - 1), W - 72, H - 58);
+    }
+  }
+
+  /* ---------- 레이아웃: 표지 ---------- */
+  function drawCover(s, p) {
+    var it = state.item || {};
+    pill(s.tag || it.category || "신상", 72, 158, {
+      size: 24, weight: 800, fill: rgba(state.accent, 0.16), stroke: rgba(state.accent, 0.5),
+      color: state.accent, padX: 20
+    });
+    var dd = state.ddayText || ddayInfo(it);
+    pill(dd, W - 72, 158, { size: 26, weight: 900, fill: state.accent, color: "#fff", align: "right" });
+
+    var img = getImg(s.image);
+    if (img) {
+      drawImageCover(img, 72, 262, 936, 492, 26);
+    } else {
+      emojiCircle(it.icon || "🎀", W / 2, 508, 196, p);
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      setFont(24, 700); ctx.fillStyle = p.muted;
+      ctx.fillText("실물 컷을 넣으면 이 자리에 사진이 들어갑니다", W / 2, 748);
     }
 
-    // 슬라이드 2: 알고가식 날짜/가격표 일목요연 요약 그리드
-    if (i === 2) {
-      ctx.fillStyle = "#fff";
-      ctx.font = "800 44px Pretendard, sans-serif";
-      ctx.fillText("한눈에 보는 발매일 · 가격표", 72, 195);
+    var t = fitText(s.title || it.title || "", 936, 2, 96, 900, 56);
+    ctx.fillStyle = p.ink;
+    var top = 804;
+    var after = drawLines(t.lines, 72, top, t.size * 1.14, "left");
 
-      data.items.slice(0, 6).forEach((it, idx) => {
-        const y = 236 + idx * 172;
-        roundRect(ctx, 72, y, W - 144, 154, 24, "#1a1c23", "#282b36");
-
-        roundRect(ctx, 96, y + 20, 112, 44, 14, "#2b212f");
-        ctx.fillStyle = "#ff7aa0";
-        ctx.font = "800 24px Pretendard, sans-serif";
-        ctx.fillText(it.date, 114, y + 51);
-
-        ctx.fillStyle = "#9ca3af";
-        ctx.font = "600 20px Pretendard, sans-serif";
-        ctx.fillText(it.store, 102, y + 108);
-
-        ctx.beginPath();
-        ctx.arc(285, y + 77, 48, 0, Math.PI * 2);
-        ctx.fillStyle = "#252833";
-        ctx.fill();
-        ctx.font = "48px sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(it.emoji || "🎀", 285, y + 93);
-        ctx.textAlign = "left";
-
-        ctx.fillStyle = "#f9fafb";
-        ctx.font = "700 30px Pretendard, sans-serif";
-        ctx.fillText(it.name, 360, y + 66);
-
-        ctx.fillStyle = "#9ca3af";
-        ctx.font = "500 22px Pretendard, sans-serif";
-        ctx.fillText(`[${it.method}] ${it.note}`, 360, y + 108);
-
-        ctx.fillStyle = "#ff6b93";
-        ctx.font = "900 32px Pretendard, sans-serif";
-        ctx.textAlign = "right";
-        ctx.fillText(it.price, W - 102, y + 86);
-        ctx.textAlign = "left";
-      });
+    var sub = s.subtitle || it.subtitle || "";
+    if (sub) {
+      var f = fitText(sub, 900, 2, 32, 500, 24);
+      ctx.fillStyle = p.sub;
+      drawLines(f.lines, 72, after + 20, f.size * 1.36, "left");
     }
 
-    // 슬라이드 3: 편의점·덕후식 구매 전 실전 팩트체크
-    if (i === 3) {
-      ctx.fillStyle = "#fff";
-      ctx.font = "800 44px Pretendard, sans-serif";
-      ctx.fillText("구매 전 팩트체크 & 재고 팁", 72, 195);
+    var priceTxt = it.price || "가격 미확인";
+    setFont(58, 900); ctx.fillStyle = state.accent; ctx.textAlign = "left"; ctx.textBaseline = "top";
+    ctx.fillText(priceTxt, 72, 1132);
 
-      const tips = [
-        ["1. 세븐앱 재고찾기 주의", "앱 표시 수량은 최대 2일 지연될 수 있어\n출발 전 매장 유선 재고 확인이 안전합니다."],
-        ["2. 12/23 다이어리 2차 물량", "1차 6만 개 일주일 완판 모델(9,900원).\n당일픽업 2천원 쿠폰은 1.5만원 이상 조건."],
-        ["3. 온라인·팝업 동시 체크", "컬리 릴팡 유리용기(12/11 출시) 샛별배송,\n올리브영 오늘드림 매장 재고 병행 확인."]
+    if (it.store) {
+      setFont(23, 700); ctx.fillStyle = p.muted; ctx.textAlign = "right"; ctx.textBaseline = "top";
+      ctx.fillText(it.store + (it.sale_method ? " · " + it.sale_method : ""), W - 72, 1152);
+    }
+  }
+
+  /* ---------- 레이아웃: 표 ---------- */
+  function channelText(it) {
+    return it.channel_type === "both" ? "온라인+매장" : it.channel_type === "online" ? "온라인" : "매장";
+  }
+  function drawTable(s, p) {
+    var it = state.item || {};
+    var t = fitText(s.title || "한눈에 보는 가격표", 880, 2, 62, 900, 42);
+    ctx.fillStyle = p.ink;
+    var y = drawLines(t.lines, 72, 178, t.size * 1.16, "left");
+
+    setFont(25, 500); ctx.fillStyle = p.muted; ctx.textAlign = "left"; ctx.textBaseline = "top";
+    var note = s.note || [it.date_label, it.store].filter(Boolean).join(" · ");
+    ctx.fillText(wrapText(note, 900)[0] || "", 72, y + 12);
+
+    var rows = (it.price_table || []).slice(0, 7);
+    var top = 386;
+    var colX = [72, 492, 648, 836];
+    var colW = [400, 140, 172, 172];
+
+    if (!rows.length) {
+      rows = (it.specs || []).map(function (r) { return { name: r[0], released: "", price: r[1], channel: "" }; });
+      if (!rows.length) rows = [{ name: it.title || "", released: "", price: it.price || "가격 미확인", channel: "" }];
+    }
+
+    setFont(21, 700); ctx.fillStyle = p.muted;
+    ["품명", "발매일", "정가", "온·오프라인"].forEach(function (h, i) {
+      ctx.textAlign = "left"; ctx.textBaseline = "middle";
+      ctx.fillText(h, colX[i], top);
+    });
+    ctx.strokeStyle = p.line; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(72, top + 30); ctx.lineTo(W - 72, top + 30); ctx.stroke();
+
+    var rowTop = top + 46;
+    var avail = H - 190 - rowTop;
+    var rowH = Math.min(104, Math.floor(avail / Math.max(rows.length, 1)));
+    var nameSize = rows.length > 5 ? 25 : 28;
+
+    rows.forEach(function (r, i) {
+      var ry = rowTop + i * rowH;
+      if (i % 2 === 1) {
+        ctx.fillStyle = state.theme === "dark" ? "rgba(255,255,255,.028)" : "rgba(255,77,141,.045)";
+        roundRect(64, ry + 4, W - 128, rowH - 8, 12); ctx.fill();
+      }
+      setFont(nameSize, 700);
+      var nm = wrapText(r.name || "", colW[0]);
+      if (nm.length > 2) nm = [nm[0], nm[1].slice(0, Math.max(0, nm[1].length - 1)) + "…"];
+      ctx.fillStyle = p.ink; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+      var nmY = ry + rowH / 2 - ((nm.length - 1) * (nameSize * 1.25)) / 2;
+      nm.forEach(function (ln, k) { ctx.fillText(ln, colX[0], nmY + k * nameSize * 1.25); });
+
+      setFont(22, 600); ctx.fillStyle = p.muted;
+      ctx.fillText(r.released || "-", colX[1], ry + rowH / 2);
+
+      setFont(24, 900); ctx.fillStyle = state.accent;
+      ctx.fillText(r.price || "-", colX[2], ry + rowH / 2);
+
+      setFont(21, 600); ctx.fillStyle = p.sub;
+      ctx.fillText(r.channel || "-", colX[3], ry + rowH / 2);
+    });
+
+    setFont(20, 500); ctx.fillStyle = p.muted; ctx.textAlign = "left"; ctx.textBaseline = "bottom";
+    ctx.fillText("가격은 확인 시점 기준 · 판매처 사정에 따라 달라질 수 있습니다", 72, H - 124);
+
+    // 행이 적으면 아래 빈 공간을 핵심 정보 박스로 채운다
+    var rowEnd = rowTop + rows.length * rowH;
+    if (rowEnd < H - 400) {
+      var infoTop = rowEnd + 34;
+      var bw = (W - 144 - 32) / 3;
+      var boxes = [
+        ["판매 방식", it.sale_method || "판매처 확인"],
+        ["구매 채널", channelText(it)],
+        ["재고 확인", (it.stock_guide && it.stock_guide.app) || "매장 문의"]
       ];
-
-      tips.forEach((t, idx) => {
-        const y = 250 + idx * 315;
-        roundRect(ctx, 72, y, W - 144, 276, 28, "#1a1c23", "#2a2e3a");
-        ctx.fillStyle = "#ff6b93";
-        ctx.font = "800 34px Pretendard, sans-serif";
-        ctx.fillText(t[0], 112, y + 74);
-
-        ctx.fillStyle = "#d1d5db";
-        ctx.font = "500 28px Pretendard, sans-serif";
-        t[1].split("\n").forEach((l, li) => ctx.fillText(l, 112, y + 144 + li * 48));
+      boxes.forEach(function (b, i) {
+        var bx = 72 + i * (bw + 16);
+        ctx.fillStyle = p.card; roundRect(bx, infoTop, bw, 116, 16); ctx.fill();
+        ctx.strokeStyle = p.line; ctx.lineWidth = 1.5; roundRect(bx, infoTop, bw, 116, 16); ctx.stroke();
+        setFont(19, 700); ctx.fillStyle = p.muted; ctx.textAlign = "left"; ctx.textBaseline = "top";
+        ctx.fillText(b[0], bx + 18, infoTop + 18);
+        var fv = fitText(b[1], bw - 36, 1, 27, 800, 18);
+        ctx.fillStyle = p.ink;
+        ctx.fillText(fv.lines[0] || "", bx + 18, infoTop + 52);
       });
     }
+  }
 
-    // 슬라이드 4: 댓글 자동 DM 전환 CTA
-    if (i === 4) {
-      roundRect(ctx, 72, 240, W - 144, 820, 36, "#1a1c23", "#ff4d79");
-      ctx.textAlign = "center";
-      ctx.font = "110px sans-serif";
-      ctx.fillText("💌", W / 2, 420);
+  /* ---------- 레이아웃: 디테일 ---------- */
+  function drawDetail(s, p) {
+    var it = state.item || {};
+    var t = fitText(s.title || "실물 포인트", 900, 2, 62, 900, 42);
+    ctx.fillStyle = p.ink;
+    var y = drawLines(t.lines, 72, 178, t.size * 1.16, "left");
 
-      ctx.fillStyle = "#fff";
-      ctx.font = "800 48px Pretendard, sans-serif";
-      data.ctaDesc.split("\n").forEach((l, li) => ctx.fillText(l, W / 2, 530 + li * 72));
+    var bullets = (s.bullets && s.bullets.length ? s.bullets : (it.specs || []).slice(0, 3).map(function (r) {
+      return r[0] + " · " + r[1];
+    })).slice(0, 5);
+    var img = getImg(s.image);
+    var startY = 330;
 
-      roundRect(ctx, W / 2 - 240, 740, 480, 110, 55, "#ff4d79");
-      ctx.fillStyle = "#fff";
-      ctx.font = "900 40px Pretendard, sans-serif";
-      ctx.fillText(`댓글 키워드: [ ${data.ctaKeyword} ]`, W / 2, 810);
-
-      ctx.fillStyle = "#9ca3af";
-      ctx.font = "500 26px Pretendard, sans-serif";
-      ctx.fillText("저장해 두고 12/23 재출시 알림 놓치지 마세요 🎀", W / 2, 960);
-      ctx.textAlign = "left";
+    if (img) {
+      drawImageCover(img, 72, 320, 936, 400, 24);
+      startY = 780;
     }
 
-    canvases.push(c);
+    var avail = H - 180 - startY;
+    var count = Math.max(bullets.length, 1);
+    var textW = 780;
+    var size = bullets.length > 3 ? 36 : 40;
 
-    const btn = document.createElement("button");
-    btn.className = "sec";
-    btn.textContent = `💾 ${i}번 슬라이드 PNG 저장`;
-    btn.onclick = () => {
-      const a = document.createElement("a");
-      a.download = `kitty-drop-${i}.png`;
-      a.href = c.toDataURL("image/png");
-      a.click();
-    };
+    // 먼저 각 항목의 줄 수를 재고, 남는 높이를 균등하게 나눠 세로 중앙 정렬
+    var prepared = bullets.map(function (b) {
+      var f = fitText(b, textW, 3, size, 600, 26);
+      return { lines: f.lines, size: f.size, blockH: f.lines.length * f.size * 1.3 };
+    });
+    var totalH = prepared.reduce(function (a, x) { return a + x.blockH; }, 0);
+    var gap = Math.min(90, Math.max(26, (avail - totalH) / Math.max(count, 1)));
+    var contentH = totalH + gap * Math.max(count - 1, 0);
+    var cy = startY + Math.max(0, (avail - contentH) / 2);
 
-    wrap.appendChild(c);
-    wrap.appendChild(btn);
-    box.appendChild(wrap);
+    prepared.forEach(function (item, i) {
+      ctx.beginPath(); ctx.arc(106, cy + 30, 27, 0, 6.2832);
+      ctx.fillStyle = rgba(state.accent, 0.16); ctx.fill();
+      ctx.strokeStyle = rgba(state.accent, 0.55); ctx.lineWidth = 2; ctx.stroke();
+
+      setFont(23, 900); ctx.fillStyle = state.accent;
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(pad2(i + 1), 106, cy + 31);
+
+      ctx.fillStyle = p.ink;
+      drawLines(item.lines, 156, cy + 30 - item.blockH / 2 + item.size * 0.12, item.size * 1.3, "left");
+      cy += item.blockH + gap;
+    });
   }
-}
 
-function downloadAll() {
-  canvases.forEach((c, idx) => {
-    setTimeout(() => {
-      const a = document.createElement("a");
-      a.download = `kitty-drop-${idx + 1}.png`;
-      a.href = c.toDataURL("image/png");
-      a.click();
-    }, idx * 250);
+  /* ---------- 레이아웃: 가이드 ---------- */
+  function drawGuide(s, p) {
+    var it = state.item || {};
+    var sg = it.stock_guide || {};
+    var t = fitText(s.title || "재고 확인 가이드", 900, 2, 62, 900, 42);
+    ctx.fillStyle = p.ink;
+    var y = drawLines(t.lines, 72, 178, t.size * 1.16, "left");
+
+    var app = s.app || sg.app || "판매처 앱";
+    pill("📱 " + app, 72, y + 20, {
+      size: 24, weight: 800, fill: rgba(state.accent, 0.16), stroke: rgba(state.accent, 0.5),
+      color: state.accent, padX: 20
+    });
+
+    var steps = (s.steps && s.steps.length ? s.steps : (sg.steps || [])).slice(0, 4);
+    var boxTop = Math.max(y + 100, 400);
+    var tip = s.tip || sg.tip || "";
+    var tipH = tip ? 118 : 0;
+    var avail = H - 190 - tipH - boxTop;
+    var stepH = Math.min(150, Math.floor(avail / Math.max(steps.length, 1)) - 14);
+
+    steps.forEach(function (st, i) {
+      var by = boxTop + i * (stepH + 16);
+      ctx.fillStyle = p.card; roundRect(72, by, W - 144, stepH, 18); ctx.fill();
+      ctx.strokeStyle = p.line; ctx.lineWidth = 1.5; roundRect(72, by, W - 144, stepH, 18); ctx.stroke();
+
+      setFont(30, 900); ctx.fillStyle = rgba(state.accent, 0.9);
+      ctx.textAlign = "left"; ctx.textBaseline = "middle";
+      ctx.fillText(String(i + 1), 104, by + stepH / 2);
+
+      var f = fitText(st, 800, 2, 31, 600, 24);
+      ctx.fillStyle = p.ink;
+      var blockH = f.lines.length * f.size * 1.3;
+      drawLines(f.lines, 156, by + stepH / 2 - blockH / 2 + f.size * 0.1, f.size * 1.3, "left");
+    });
+
+    if (tip) {
+      var ty = H - 190 - 118;
+      ctx.fillStyle = rgba(state.accent, 0.07); roundRect(72, ty, W - 144, 112, 16); ctx.fill();
+      ctx.fillStyle = state.accent; roundRect(72, ty, 6, 112, 3); ctx.fill();
+      setFont(20, 800); ctx.fillStyle = state.accent; ctx.textAlign = "left"; ctx.textBaseline = "top";
+      ctx.fillText("TIP", 96, ty + 16);
+      var tf = fitText(tip, 840, 2, 25, 500, 19);
+      ctx.fillStyle = p.sub;
+      drawLines(tf.lines, 96, ty + 46, tf.size * 1.35, "left");
+    }
+  }
+
+  /* ---------- 레이아웃: CTA ---------- */
+  function drawCta(s, p) {
+    var it = state.item || {};
+    ctx.save();
+    ctx.globalAlpha = state.theme === "dark" ? 0.06 : 0.10;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    setFont(420, 400, true);
+    ctx.fillText(it.icon || "🎀", W / 2, 1090);
+    ctx.restore();
+
+    var t = fitText(s.title || "댓글에 [키티] 남겨주세요", 900, 3, 88, 900, 52);
+    ctx.fillStyle = p.ink;
+    var startY = 300;
+    var after = drawLines(t.lines, W / 2, startY, t.size * 1.2, "center");
+
+    var body = s.body || "재고 조회 링크와 판매처 바로가기를 DM으로 보내드려요";
+    var f = fitText(body, 840, 3, 36, 500, 26);
+    ctx.fillStyle = p.sub;
+    var by = after + 36;
+    drawLines(f.lines, W / 2, by, f.size * 1.42, "center");
+
+    var boxY = Math.max(by + f.lines.length * f.size * 1.42 + 54, 800);
+    var boxW = 620, boxH = 104, boxX = (W - boxW) / 2;
+    ctx.fillStyle = rgba(state.accent, 0.14); roundRect(boxX, boxY, boxW, boxH, 52); ctx.fill();
+    ctx.strokeStyle = rgba(state.accent, 0.6); ctx.lineWidth = 2.5;
+    roundRect(boxX, boxY, boxW, boxH, 52); ctx.stroke();
+    setFont(38, 900); ctx.fillStyle = state.accent;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText("댓글에 [키티] 남기기", W / 2, boxY + boxH / 2 + 2);
+
+    setFont(52, 900); ctx.fillStyle = p.ink;
+    ctx.fillText(state.handle || "@your_account", W / 2, boxY + boxH + 92);
+
+    if (state.hub) {
+      setFont(26, 600); ctx.fillStyle = p.muted;
+      ctx.fillText(state.hub, W / 2, boxY + boxH + 150);
+    }
+
+    setFont(23, 600); ctx.fillStyle = p.muted;
+    ctx.fillText("저장 · 공유해 두고 필요할 때 꺼내 보세요", W / 2, H - 210);
+  }
+
+  /* ---------- 렌더 ---------- */
+  function draw() {
+    var s = state.slides[state.index];
+    if (!s) return;
+    var p = PAL[state.theme] || PAL.dark;
+    ctx.clearRect(0, 0, W, H);
+    paintBase(p);
+    drawBrand(p);
+    if (s.layout === "cover") drawCover(s, p);
+    else if (s.layout === "table") drawTable(s, p);
+    else if (s.layout === "detail") drawDetail(s, p);
+    else if (s.layout === "guide") drawGuide(s, p);
+    else if (s.layout === "cta") drawCta(s, p);
+    else drawCover(s, p);
+    drawFooter(p);
+    applyLayoutUI();
+  }
+
+  /* ---------- 슬라이드 모델 ---------- */
+  var TYPES = ["cover", "table", "detail", "guide", "cta"];
+  var TYPE_NAME = { cover: "표지", table: "가격표", detail: "디테일", guide: "가이드", cta: "CTA" };
+
+  function blankSlide(t) {
+    return { layout: t, type: t, tag: "", title: "", subtitle: "", note: "",
+      bullets: [], steps: [], body: "", app: "", tip: "", image: "" };
+  }
+
+  function buildSlides(item) {
+    var cs = (item && item.card_slides) || [];
+    return TYPES.map(function (t, i) {
+      var src = null;
+      for (var k = 0; k < cs.length; k++) {
+        if ((cs[k].type || cs[k].layout) === t) { src = cs[k]; break; }
+      }
+      if (!src) src = cs[i] || {};
+      var s = blankSlide(t);
+      s.layout = src.layout || t;
+      ["tag", "title", "subtitle", "note", "body", "app", "tip", "image"].forEach(function (f) {
+        if (src[f]) s[f] = src[f];
+      });
+      if (src.bullets) s.bullets = src.bullets.slice();
+      if (src.steps) s.steps = src.steps.slice();
+      return s;
+    }).map(function (s) { return fillSlide(s, item); });
+  }
+
+  /* 비어 있는 문구를 아이템 데이터로 채운다 */
+  function fillSlide(s, item) {
+    var it = item || {};
+    if (!s.tag && s.layout === "cover") s.tag = it.category || (it.tags && it.tags[0]) || "신상";
+    if (!s.title) {
+      s.title = s.layout === "cover" ? (it.title || "")
+        : s.layout === "table" ? "한눈에 보는 가격표"
+        : s.layout === "detail" ? "실물 포인트"
+        : s.layout === "guide" ? "재고 조회 가이드"
+        : "댓글에 [키티] 남겨주세요";
+    }
+    if (!s.subtitle && s.layout === "cover") s.subtitle = it.subtitle || "";
+    if (!s.note && s.layout === "table") s.note = [it.date_label, it.store].filter(Boolean).join(" · ");
+    if ((!s.bullets || !s.bullets.length) && s.layout === "detail") {
+      s.bullets = (it.specs || []).slice(0, 3).map(function (r) { return r[0] + " · " + r[1]; });
+    }
+    if (!s.app && s.layout === "guide" && it.stock_guide) s.app = it.stock_guide.app || "";
+    if ((!s.steps || !s.steps.length) && s.layout === "guide" && it.stock_guide) s.steps = (it.stock_guide.steps || []).slice();
+    if (!s.tip && s.layout === "guide" && it.stock_guide) s.tip = it.stock_guide.tip || "";
+    if (!s.body && s.layout === "cta") s.body = "재고 조회 링크와 판매처 바로가기를 DM으로 보내드려요";
+    return s;
+  }
+
+  /* ---------- UI ---------- */
+  function renderItemSelect() {
+    el.itemSelect.innerHTML = state.items.map(function (it) {
+      return '<option value="' + esc(it.id) + '">' + esc(it.title) + " · " + esc(it.store || "") + "</option>";
+    }).join("") + '<option value="__custom">직접 입력 (현재 문구 유지)</option>';
+    if (state.item) el.itemSelect.value = state.item.id;
+  }
+
+  function renderTabs() {
+    el.tabs.innerHTML = state.slides.map(function (s, i) {
+      return '<button class="tab" role="tab" data-i="' + i + '" aria-selected="' + (i === state.index) + '">' +
+        '<span class="n">' + (i + 1) + "</span>" + esc(TYPE_NAME[s.layout] || s.layout) + "</button>";
+    }).join("");
+  }
+
+  function fieldHTML(id, label, value, opts) {
+    var o = opts || {};
+    var tag = o.multiline ? "textarea" : "input";
+    var attrs = ' id="' + id + '"' + (o.placeholder ? ' placeholder="' + esc(o.placeholder) + '"' : "") +
+      (o.type ? ' type="' + o.type + '"' : ' type="text"');
+    var v = esc(value || "");
+    return '<div class="field"><label for="' + id + '">' + esc(label) + "</label>" +
+      (o.multiline ? "<textarea" + attrs + ">" + v + "</textarea>" : "<input" + attrs + ' value="' + v + '">') +
+      "</div>";
+  }
+
+  function imageFieldHTML(s) {
+    return '<div class="field"><label>실물 컷 이미지 (선택)</label>' +
+      '<div class="file-row"><input type="file" id="fImage" accept="image/*">' +
+      (s.image ? '<button class="mini" id="fImageClear">지우기</button>' : "") + "</div>" +
+      '<input type="url" id="fImageUrl" placeholder="또는 이미지 URL (CORS 허용 주소)" value="' + esc(s.image && s.image.indexOf("data:") !== 0 ? s.image : "") + '" style="margin-top:8px">' +
+      "</div>";
+  }
+
+  function renderFields() {
+    var s = state.slides[state.index];
+    if (!s) return;
+    var html = '<label class="lbl">' + esc(TYPE_NAME[s.layout] || s.layout) + " 장 문구</label>";
+
+    if (s.layout === "cover") {
+      html += fieldHTML("fTag", "카테고리 태그", s.tag, { placeholder: "예: 크리스마스 홈데코" });
+      html += fieldHTML("fTitle", "표지 제목 (줄바꿈 가능)", s.title, { multiline: true });
+      html += fieldHTML("fSub", "서브카피", s.subtitle, { placeholder: "한 줄 설명" });
+      html += imageFieldHTML(s);
+    } else if (s.layout === "table") {
+      html += fieldHTML("fTitle", "표 제목", s.title);
+      html += fieldHTML("fNote", "표 아래 설명", s.note, { placeholder: "출시일 · 판매처" });
+      html += '<p class="hint">표의 품명·발매일·정가·온·오프라인 값은 선택한 아이템의 price_table에서 가져옵니다.</p>';
+    } else if (s.layout === "detail") {
+      html += fieldHTML("fTitle", "제목", s.title);
+      html += fieldHTML("fBullets", "본문 (한 줄 = 한 항목)", (s.bullets || []).join("\n"), { multiline: true });
+      html += imageFieldHTML(s);
+    } else if (s.layout === "guide") {
+      html += fieldHTML("fTitle", "제목", s.title);
+      html += fieldHTML("fApp", "앱 이름", s.app, { placeholder: "예: 포켓CU, 우리동네GS" });
+      html += fieldHTML("fSteps", "단계 (한 줄 = 한 단계)", (s.steps || []).join("\n"), { multiline: true });
+      html += fieldHTML("fTip", "팁 문구", s.tip, { multiline: true });
+    } else if (s.layout === "cta") {
+      html += fieldHTML("fTitle", "제목", s.title, { multiline: true });
+      html += fieldHTML("fBody", "본문", s.body, { multiline: true });
+    }
+
+    el.fields.innerHTML = html;
+    bindFields(s);
+    if (el.layoutSelect.value !== s.layout) el.layoutSelect.value = s.layout;
+  }
+
+  function bindFields(s) {
+    function bind(id, key, transform) {
+      var node = document.getElementById(id);
+      if (!node) return;
+      node.addEventListener("input", function () {
+        var v = node.value;
+        s[key] = transform ? transform(v) : v;
+        if (key === "title" && s.layout === "cover") { /* 표지 제목은 그대로 */ }
+        draw();
+      });
+    }
+    bind("fTag", "tag");
+    bind("fTitle", "title");
+    bind("fSub", "subtitle");
+    bind("fNote", "note");
+    bind("fBody", "body");
+    bind("fApp", "app");
+    bind("fTip", "tip");
+    bind("fBullets", "bullets", function (v) {
+      return v.split("\n").map(function (x) { return x.trim(); }).filter(Boolean);
+    });
+    bind("fSteps", "steps", function (v) {
+      return v.split("\n").map(function (x) { return x.trim(); }).filter(Boolean);
+    });
+
+    var file = document.getElementById("fImage");
+    if (file) {
+      file.addEventListener("change", function () {
+        var f = file.files && file.files[0];
+        if (!f) return;
+        var fr = new FileReader();
+        fr.onload = function () { s.image = fr.result; renderFields(); draw(); toast("이미지를 넣었습니다"); };
+        fr.readAsDataURL(f);
+      });
+    }
+    var urlInput = document.getElementById("fImageUrl");
+    if (urlInput) {
+      urlInput.addEventListener("change", function () {
+        s.image = urlInput.value.trim();
+        draw();
+      });
+    }
+    var clear = document.getElementById("fImageClear");
+    if (clear) {
+      clear.addEventListener("click", function () {
+        s.image = "";
+        renderFields(); draw();
+      });
+    }
+  }
+
+  function applyLayoutUI() {
+    if (state.slides[state.index] && el.layoutSelect.value !== state.slides[state.index].layout) {
+      el.layoutSelect.value = state.slides[state.index].layout;
+    }
+    Array.prototype.forEach.call(el.tabs.children, function (b, i) {
+      b.setAttribute("aria-selected", i === state.index ? "true" : "false");
+    });
+  }
+
+  /* ---------- 동작 ---------- */
+  function loadItem(id) {
+    var it = state.byId[id];
+    if (!it) return;
+    state.item = it;
+    state.slides = buildSlides(it);
+    state.index = 0;
+    state.ddayText = ddayInfo(it);
+    el.dday.value = state.ddayText;
+    renderTabs(); renderFields(); draw();
+  }
+
+  function applyJson() {
+    var raw = (el.jsonInput.value || "").trim();
+    if (!raw) { toast("JSON을 붙여넣어 주세요"); return; }
+    var parsed;
+    try { parsed = JSON.parse(raw); }
+    catch (e) { toast("JSON 문법 오류: " + e.message.slice(0, 60)); return; }
+
+    if (parsed && parsed.items && parsed.items.length) {
+      state.items = parsed.items;
+      state.byId = {};
+      state.items.forEach(function (x) { state.byId[x.id] = x; });
+      renderItemSelect();
+      loadItem(state.items[0].id);
+      toast(parsed.items.length + "건을 불러왔습니다");
+    } else if (parsed && (parsed.title || parsed.card_slides)) {
+      var item = parsed;
+      if (!item.id) item.id = "custom-" + Date.now();
+      state.items = state.items.filter(function (x) { return x.id !== item.id; }).concat([item]);
+      state.byId[item.id] = item;
+      renderItemSelect();
+      loadItem(item.id);
+      toast("아이템 1건을 적용했습니다");
+    } else {
+      toast("data.json 전체 또는 아이템 1건 형식이 아닙니다");
+    }
+  }
+
+  function fileName(i) {
+    var it = state.item || {};
+    var id = (it.id || "card").replace(/[^a-zA-Z0-9\-_]/g, "");
+    var s = state.slides[i];
+    return "hellokitty_" + id + "_" + pad2(i + 1) + "_" + (s ? s.layout : "slide") + ".png";
+  }
+
+  function saveSlide(i) {
+    state.index = i;
+    renderTabs(); renderFields(); draw();
+    return new Promise(function (resolve) {
+      try {
+        canvas.toBlob(function (blob) {
+          if (!blob) { resolve(false); return; }
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement("a");
+          a.href = url; a.download = fileName(i);
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+          resolve(true);
+        }, "image/png");
+      } catch (e) {
+        toast("이미지 저장 실패: CORS가 막힌 이미지일 수 있어요. 파일 업로드를 써주세요.");
+        resolve(false);
+      }
+    });
+  }
+
+  async function saveAll() {
+    el.saveAll.disabled = true;
+    var total = state.slides.length;
+    for (var i = 0; i < total; i++) {
+      el.saveAll.textContent = (i + 1) + " / " + total + " 저장 중…";
+      var ok = await saveSlide(i);
+      await new Promise(function (r) { setTimeout(r, 450); });
+      if (!ok) break;
+    }
+    el.saveAll.textContent = "5장 일괄 다운로드";
+    el.saveAll.disabled = false;
+    state.index = 0; renderTabs(); renderFields(); draw();
+    toast("저장이 끝났습니다");
+  }
+
+  /* ---------- 폰트 ---------- */
+  function ensureFonts() {
+    var sample = "헬로키티 신상 키티 재고 판매처 가격 12월 댓글 DM";
+    if (!document.fonts) { setFontStatus(true, "기본 폰트로 렌더링"); return Promise.resolve(); }
+    var specs = ["900 100px Pretendard", "700 100px Pretendard", "500 100px Pretendard", "900 100px \"Noto Sans KR\""];
+    return Promise.all(specs.map(function (s) {
+      return document.fonts.load(s, sample).catch(function () { return null; });
+    })).then(function () {
+      return document.fonts.ready;
+    }).then(function () {
+      var ok = false;
+      try { ok = document.fonts.check("700 40px Pretendard", sample); } catch (e) { ok = false; }
+      setFontStatus(ok, ok ? "Pretendard 준비 완료" : "기본 폰트로 렌더링 (오프라인이면 정상)");
+      draw();
+    }).catch(function () {
+      setFontStatus(false, "기본 폰트로 렌더링");
+      draw();
+    });
+  }
+  function setFontStatus(ok, msg) {
+    el.fontDot.className = "dot" + (ok ? " ok" : "");
+    el.fontStatus.textContent = msg;
+  }
+
+  /* ---------- 이벤트 ---------- */
+  el.itemSelect.addEventListener("change", function () {
+    var v = el.itemSelect.value;
+    if (v === "__custom") return;
+    loadItem(v);
   });
-}
+  el.applyJson.addEventListener("click", applyJson);
 
-renderAll();
+  el.tabs.addEventListener("click", function (e) {
+    var b = e.target.closest(".tab");
+    if (!b) return;
+    state.index = Number(b.getAttribute("data-i"));
+    renderTabs(); renderFields(); draw();
+  });
+  el.layoutSelect.addEventListener("change", function () {
+    var s = state.slides[state.index];
+    if (!s) return;
+    s.layout = el.layoutSelect.value;
+    s.type = s.layout;
+    fillSlide(s, state.item);
+    renderTabs(); renderFields(); draw();
+  });
+
+  el.handle.addEventListener("input", function () { state.handle = el.handle.value; draw(); });
+  el.brand.addEventListener("input", function () { state.brand = el.brand.value; draw(); });
+  el.accent.addEventListener("input", function () { state.accent = el.accent.value; draw(); });
+  el.theme.addEventListener("change", function () { state.theme = el.theme.value; draw(); });
+  el.dday.addEventListener("input", function () { state.ddayText = el.dday.value; draw(); });
+  el.hub.addEventListener("input", function () { state.hub = el.hub.value.trim(); draw(); });
+  el.pageStart.addEventListener("input", function () { state.pageStart = Number(el.pageStart.value) || 1; draw(); });
+  el.showPage.addEventListener("change", function () { state.showPage = el.showPage.checked; draw(); });
+
+  el.saveOne.addEventListener("click", function () {
+    saveSlide(state.index).then(function (ok) {
+      if (ok) toast("현재 장을 저장했습니다 (" + fileName(state.index) + ")");
+    });
+  });
+  el.saveAll.addEventListener("click", saveAll);
+  el.reset.addEventListener("click", function () {
+    if (!state.item) return;
+    state.slides = buildSlides(state.item);
+    state.ddayText = ddayInfo(state.item);
+    el.dday.value = state.ddayText;
+    renderTabs(); renderFields(); draw();
+    toast("문구를 아이템 기본값으로 되돌렸습니다");
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+    if (e.key === "ArrowRight") { state.index = Math.min(state.index + 1, state.slides.length - 1); renderTabs(); renderFields(); draw(); }
+    if (e.key === "ArrowLeft") { state.index = Math.max(state.index - 1, 0); renderTabs(); renderFields(); draw(); }
+  });
+
+  /* ---------- 시작 ---------- */
+  function boot(data) {
+    var d = (data && data.items) ? data : FALLBACK;
+    state.items = (d && d.items) || [];
+    if (!state.items.length) {
+      state.items = [{ id: "custom", title: "헬로키티 신상", subtitle: "", store: "", price: "", category: "신상", icon: "🎀", card_slides: [] }];
+    }
+    state.byId = {};
+    state.items.forEach(function (x) { state.byId[x.id] = x; });
+    renderItemSelect();
+
+    var qid = "";
+    try {
+      var m = (location.search || "").match(/[?&]id=([^&]+)/);
+      if (m) qid = decodeURIComponent(m[1]);
+    } catch (e) { qid = ""; }
+
+    loadItem(state.byId[qid] ? qid : state.items[0].id);
+    ensureFonts();
+  }
+
+  if (window.fetch && location.protocol !== "file:") {
+    fetch("data.json", { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .catch(function () { return null; })
+      .then(function (j) { boot(j); });
+  } else {
+    boot(FALLBACK);
+  }
+})();
 </script>
 </body>
 </html>
