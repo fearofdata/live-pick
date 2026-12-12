@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>🎀 헬로키티 신상 캘린더 &amp; 판매처 허브</title>
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+<style>
+  :root {
+    --bg: #121316;
+    --card: #1c1e24;
+    --card-hover: #242730;
+    --line: #2b2f3a;
+    --pink: #ff4d79;
+    --pink-soft: rgba(255, 77, 121, 0.15);
+    --txt: #f3f4f6;
+    --sub: #9ca3af;
+    --green: #10b981;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--txt);
+    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .top-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 20px;
+    background: rgba(18, 19, 22, 0.95);
+    border-bottom: 1px solid var(--line);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    backdrop-filter: blur(10px);
+  }
+  .nav-logo { font-size: 16px; font-weight: 800; color: #fff; text-decoration: none; display: flex; align-items: center; gap: 6px; }
+  .nav-links { display: flex; gap: 8px; }
+  .nav-btn {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    background: var(--card);
+    color: var(--sub);
+    border: 1px solid var(--line);
+    transition: all 0.2s;
+  }
+  .nav-btn.active {
+    background: var(--pink);
+    color: #fff;
+    border-color: var(--pink);
+  }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 20px 16px 80px; }
+  .disclaimer {
+    font-size: 11px;
+    color: var(--sub);
+    background: #18191f;
+    padding: 8px 12px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+    border: 1px solid #232630;
+    line-height: 1.5;
+  }
+  .hero { margin-bottom: 20px; }
+  .hero-tag { display: inline-block; font-size: 11px; font-weight: 700; color: var(--pink); background: var(--pink-soft); padding: 4px 10px; border-radius: 12px; margin-bottom: 8px; }
+  .hero-title { font-size: 24px; font-weight: 800; margin: 0 0 6px; letter-spacing: -0.5px; }
+  .hero-desc { font-size: 13px; color: var(--sub); }
+
+  .dday-banner {
+    background: linear-gradient(135deg, #2a1622 0%, #1c1e26 100%);
+    border: 1px solid #5a273c;
+    border-radius: 16px;
+    padding: 16px 18px;
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .dday-title { font-size: 15px; font-weight: 800; color: #fff; margin-bottom: 4px; }
+  .dday-sub { font-size: 12px; color: #d1d5db; }
+  .dday-badge {
+    background: var(--pink);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 900;
+    padding: 6px 14px;
+    border-radius: 20px;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(255, 77, 121, 0.35);
+  }
+
+  .ad-slot {
+    border: 1px dashed #3a3f4d;
+    background: rgba(28, 30, 36, 0.4);
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+    color: var(--sub);
+    font-size: 12px;
+    margin: 18px 0;
+  }
+
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .section-title { font-size: 17px; font-weight: 800; }
+  .count-badge { font-size: 12px; color: var(--pink); font-weight: 700; }
+
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .filter-chip {
+    background: var(--card);
+    color: var(--sub);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 7px 14px;
+    font-size: 13px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+  .filter-chip.active {
+    background: var(--pink);
+    color: #fff;
+    border-color: var(--pink);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 14px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 16px;
+    cursor: pointer;
+    transition: transform 0.15s, border-color 0.15s;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .card:hover {
+    transform: translateY(-2px);
+    border-color: #434856;
+  }
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: #27212b;
+    color: #ff7aa0;
+  }
+  .badge.status-open { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+  .badge.status-wait { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+  .card-store { font-size: 12px; color: var(--sub); margin-bottom: 4px; }
+  .card-name { font-size: 15px; font-weight: 700; color: #fff; line-height: 1.4; margin-bottom: 8px; }
+  .card-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid #252833;
+  }
+  .card-price { font-size: 16px; font-weight: 800; color: var(--pink); }
+  .card-cta { font-size: 11px; color: var(--sub); display: flex; align-items: center; gap: 2px; }
+
+  /* Modal */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.75);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 100;
+    backdrop-filter: blur(4px);
+  }
+  .modal {
+    background: #1c1e26;
+    border: 1px solid #323745;
+    border-radius: 20px;
+    max-width: 480px;
+    width: 100%;
+    padding: 22px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    animation: popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.96); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  .modal-badges { display: flex; gap: 6px; margin-bottom: 10px; }
+  .modal-title { font-size: 19px; font-weight: 800; margin: 0 0 6px; color: #fff; }
+  .modal-price { font-size: 20px; font-weight: 900; color: var(--pink); margin-bottom: 16px; }
+  .modal-section {
+    background: #15161b;
+    border: 1px solid #282c37;
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+  }
+  .modal-label { font-size: 11px; font-weight: 700; color: var(--sub); margin-bottom: 4px; text-transform: uppercase; }
+  .modal-text { font-size: 13px; color: #e5e7eb; line-height: 1.5; margin: 0; }
+  .modal-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 18px; }
+  .btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 12px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    border: 0;
+    transition: opacity 0.15s;
+  }
+  .btn:active { opacity: 0.8; }
+  .btn-primary { background: var(--pink); color: #fff; }
+  .btn-secondary { background: #2a2e3a; color: #fff; }
+  .btn-outline { background: transparent; border: 1px solid #373d4d; color: var(--sub); }
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #252833;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    border: 1px solid #3a3f50;
+    display: none;
+    z-index: 200;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.4);
+  }
+</style>
+</head>
+<body>
+
+<header class="top-nav">
+  <a href="./index.html" class="nav-logo">🎀 KITTY DROP</a>
+  <div class="nav-links">
+    <a href="./index.html" class="nav-btn active">신상 캘린더</a>
+    <a href="./card.html" class="nav-btn">🎨 카드뉴스 생성기</a>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="disclaimer">
+    ℹ️ 본 페이지는 산리오 공식 제휴가 아닌 큐레이션 안내 페이지입니다. 쿠팡파트너스 등 제휴 링크가 포함될 수 있으며 이에 따른 수수료를 제공받을 수 있습니다.
+  </div>
+
+  <section class="hero">
+    <span class="hero-tag">2026.12 릴리즈</span>
+    <h1 class="hero-title">헬로키티 신상 &amp; 판매처 캘린더</h1>
+    <div class="hero-desc">세븐일레븐·올리브영·스타벅스·컬리 발매일과 재고 팁을 한눈에 확인하세요.</div>
+  </section>
+
+  <!-- D-Day Banner -->
+  <div class="dday-banner">
+    <div>
+      <div class="dday-title">🔥 다음 예정: 세븐일레븐 만년형 다이어리 2차</div>
+      <div class="dday-sub">12월 23일(수) 재출시 · 9,900원 (1차 6만 개 완판 모델)</div>
+    </div>
+    <div class="dday-badge" id="ddayBadge">D-Day</div>
+  </div>
+
+  <!-- Ad Slot 1 -->
+  <div class="ad-slot">
+    📦 <strong>쿠팡파트너스 다이나믹 배너 슬롯</strong> (실시간 헬로키티 정품 추천 캐러셀)
+  </div>
+
+  <div class="section-header">
+    <div class="section-title">12월 발매 리스트</div>
+    <div class="count-badge" id="countBadge">총 8개</div>
+  </div>
+
+  <div class="filters" id="filters"></div>
+  <div class="grid" id="grid"></div>
+
+  <!-- Ad Slot 2 -->
+  <div class="ad-slot" style="margin-top:32px;">
+    🛍️ <strong>네이버 쇼핑 / 크리에이터샵 제휴 배너</strong> (산리오 정품 굿즈 모음전)
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const ITEMS = [
+  {
+    id: "711-santa",
+    date: "12/09",
+    store: "세븐일레븐",
+    channel: "오프라인 매장",
+    method: "현장 판매",
+    name: "산타 봉제인형 키링세트",
+    price: "19,900원",
+    status: "판매중",
+    guide: "스낵 동봉 패키지. 세븐앱 > 재고찾기에서 '산타키링' 검색 가능하나 점포 입고가 1~2일 지연될 수 있어 점포 유선 확인 권장.",
+    buyUrl: "https://link.coupang.com/your-id",
+    officialUrl: "https://www.7-eleven.co.kr/"
+  },
+  {
+    id: "711-snowman",
+    date: "12/09",
+    store: "세븐일레븐",
+    channel: "오프라인 매장",
+    method: "현장 판매",
+    name: "눈사람 봉제인형 키링세트",
+    price: "19,900원",
+    status: "판매중",
+    guide: "눈사람 모자 쓴 키티 인형키링. 점포별 일 2~4개 소량 순차 입고.",
+    buyUrl: "https://link.coupang.com/your-id",
+    officialUrl: "https://www.7-eleven.co.kr/"
+  },
+  {
+    id: "711-wreath",
+    date: "12/09",
+    store: "세븐일레븐",
+    channel: "오프라인 매장",
+    method: "현장 판매",
+    name: "헬로키티 리스인형 과자세트",
+    price: "54,900원",
+    status: "판매중",
+    guide: "크리스마스 벽걸이 리스 형태이며 얼굴 인형이 자석으로 탈부착됩니다. 대형 점포 위주 입고.",
+    buyUrl: "https://link.coupang.com/your-id",
+    officialUrl: "https://www.7-eleven.co.kr/"
+  },
+  {
+    id: "711-tree-cushion",
+    date: "12/09",
+    store: "세븐일레븐",
+    channel: "오프라인 매장",
+    method: "현장 판매",
+    name: "헬로키티 트리쿠션 과자세트",
+    price: "75,900원",
+    status: "판매중",
+    guide: "트리 모양 대형 인테리어 쿠션 굿즈. 수량이 적어 사전 전화 필수.",
+    buyUrl: "https://link.coupang.com/your-id",
+    officialUrl: "https://www.7-eleven.co.kr/"
+  },
+  {
+    id: "711-tiramisu",
+    date: "12/09",
+    store: "세븐일레븐",
+    channel: "오프라인 매장",
+    method: "현장 판매",
+    name: "하트 티라미수 2종 (오리지널·딸기우유)",
+    price: "16,500원",
+    status: "판매중",
+    guide: "사전예약 보냉백 세트 완판 후 매장 단품 전개. 냉장 디저트 코너 입고.",
+    buyUrl: "https://link.coupang.com/your-id",
+    officialUrl: "https://www.7-eleven.co.kr/"
+  },
+  {
+    id: "kurly-glass",
+    date: "12/11",
+    store: "컬리",
+    channel: "온라인 전용",
+    method: "온라인 주문",
+    name: "릴팡 유리 저장용기 5종 (500ml~2.3L)",
+    price: "15,000원 ~ 30,000원",
+    status: "판매중",
+    guide: "컬리 단독 핑거플립 뚜껑 적용 내열유리 저장용기. 샛별배송 가능.",
+    buyUrl: "https://www.kurly.com/",
+    officialUrl: "https://www.kurly.com/"
+  },
+  {
+    id: "711-diary2",
+    date: "12/23",
+    store: "세븐일레븐",
+    channel: "오프라인 매장",
+    method: "2차 재출시",
+    name: "헬로키티 만년형 다이어리 (스티커 포함)",
+    price: "9,900원",
+    status: "예정",
+    guide: "1차 6만 개 일주일 만에 완판된 갓성비 다이어리. 당일픽업 쿠폰(2천원)은 1.5만원 이상 결제 시 적용 가능하므로 과자 등 묶음 결제 팁 필요.",
+    buyUrl: "https://link.coupang.com/your-id",
+    officialUrl: "https://www.7-eleven.co.kr/"
+  },
+  {
+    id: "oy-quilt",
+    date: "11/29",
+    store: "올리브영",
+    channel: "온/오프라인",
+    method: "선착순",
+    name: "뮤이즈 × 헬로키티 블랙&핑크 퀼트 14종",
+    price: "옵션별 상이",
+    status: "판매중",
+    guide: "홍대 플래그십 단독 후 온라인몰 전개. 파우치 4종·키링 3종. '오늘드림'으로 인근 매장 재고 확인 가능.",
+    buyUrl: "https://www.oliveyoung.co.kr/store/planshop/getPlanShopDetail.do?dispCatNo=500000100019529",
+    officialUrl: "https://www.oliveyoung.co.kr/"
+  }
+];
+
+const STORES = ["전체", "세븐일레븐", "올리브영", "컬리", "예정"];
+let currentFilter = "전체";
+
+// D-Day 계산
+const targetDate = new Date("2026-12-23T00:00:00+09:00");
+const today = new Date();
+const diffDays = Math.ceil((targetDate - today) / (1000 * 60 * 60 * 24));
+document.getElementById("ddayBadge").textContent = diffDays > 0 ? `D-${diffDays}` : "D-Day";
+
+function renderFilters() {
+  const box = document.getElementById("filters");
+  box.innerHTML = STORES.map(s => `
+    <button class="filter-chip ${currentFilter === s ? 'active' : ''}" onclick="setFilter('${s}')">${s}</button>
+  `).join("");
+}
+
+function setFilter(store) {
+  currentFilter = store;
+  renderFilters();
+  renderGrid();
+}
+
+function renderGrid() {
+  const list = ITEMS.filter(item => {
+    if (currentFilter === "전체") return true;
+    if (currentFilter === "예정") return item.status === "예정";
+    return item.store === currentFilter;
+  });
+
+  document.getElementById("countBadge").textContent = `총 ${list.length}개`;
+  const grid = document.getElementById("grid");
+
+  grid.innerHTML = list.map(item => `
+    <div class="card" onclick="openModal('${item.id}')">
+      <div>
+        <div class="card-top">
+          <span class="badge ${item.status==='예정' ? 'status-wait' : 'status-open'}">${item.date} · ${item.method}</span>
+          <span class="card-store">${item.store}</span>
+        </div>
+        <div class="card-name">${item.name}</div>
+      </div>
+      <div class="card-bottom">
+        <div class="card-price">${item.price}</div>
+        <div class="card-cta">상세보기 →</div>
+      </div>
+    </div>
+  `).join("");
+}
+
+function openModal(id) {
+  const item = ITEMS.find(x => x.id === id);
+  if (!item) return;
+
+  const content = document.getElementById("modalContent");
+  content.innerHTML = `
+    <div class="modal-badges">
+      <span class="badge">${item.date} 발매</span>
+      <span class="badge ${item.status==='예정'?'status-wait':'status-open'}">${item.status}</span>
+      <span class="badge">${item.store} · ${item.channel}</span>
+    </div>
+    <h2 class="modal-title">${item.name}</h2>
+    <div class="modal-price">${item.price}</div>
+
+    <div class="modal-section">
+      <div class="modal-label">💡 실전 재고 &amp; 구매 팁</div>
+      <p class="modal-text">${item.guide}</p>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="copyText('${item.name}')">📋 상품명 원클릭 복사</button>
+      <a class="btn btn-primary" href="${item.buyUrl}" target="_blank" rel="noopener">🛍️ 온라인 정품 구매 링크</a>
+      <a class="btn btn-outline" href="${item.officialUrl}" target="_blank" rel="noopener">🔗 ${item.store} 공식 안내</a>
+    </div>
+
+    <div class="ad-slot" style="margin: 16px 0 0; font-size:11px;">
+      🛒 쿠팡파트너스 연관 굿즈 배너 슬롯
+    </div>
+  `;
+
+  document.getElementById("modalOverlay").style.display = "flex";
+}
+
+function closeModal() {
+  document.getElementById("modalOverlay").style.display = "none";
+}
+
+function copyText(txt) {
+  navigator.clipboard.writeText(txt).then(() => {
+    showToast(`'${txt}' 복사되었습니다! 앱 검색창에 붙여넣으세요.`);
+  });
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.style.display = "block";
+  setTimeout(() => { t.style.display = "none"; }, 2500);
+}
+
+renderFilters();
+renderGrid();
+</script>
+</body>
+</html>

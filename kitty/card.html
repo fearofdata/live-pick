@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>🎨 헬로키티 인스타 카드뉴스 자동생성기 (1080x1350)</title>
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+<style>
+  :root {
+    --bg: #121316;
+    --card: #1c1e24;
+    --line: #2b2f3a;
+    --pink: #ff4d79;
+    --txt: #f3f4f6;
+    --sub: #9ca3af;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--txt);
+    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  .top-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 20px;
+    background: rgba(18, 19, 22, 0.95);
+    border-bottom: 1px solid var(--line);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    backdrop-filter: blur(10px);
+  }
+  .nav-logo { font-size: 16px; font-weight: 800; color: #fff; text-decoration: none; display: flex; align-items: center; gap: 6px; }
+  .nav-links { display: flex; gap: 8px; }
+  .nav-btn {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    background: var(--card);
+    color: var(--sub);
+    border: 1px solid var(--line);
+  }
+  .nav-btn.active { background: var(--pink); color: #fff; border-color: var(--pink); }
+
+  .layout {
+    display: flex;
+    flex-direction: row;
+    gap: 20px;
+    padding: 20px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+  @media (max-width: 900px) {
+    .layout { flex-direction: column; }
+  }
+  .panel {
+    width: 360px;
+    flex-shrink: 0;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  @media (max-width: 900px) {
+    .panel { width: 100%; }
+  }
+  .panel h3 { margin: 0 0 4px; font-size: 16px; font-weight: 800; }
+  .panel-sub { font-size: 12px; color: var(--sub); line-height: 1.4; margin-bottom: 8px; }
+  textarea {
+    width: 100%;
+    height: 480px;
+    background: #141519;
+    color: #e5e7eb;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px;
+    font-size: 12px;
+    font-family: monospace;
+    line-height: 1.4;
+  }
+  .btn-group { display: flex; flex-direction: column; gap: 8px; }
+  button {
+    padding: 12px;
+    border: 0;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  button.pri { background: var(--pink); color: #fff; }
+  button.sec { background: #272a34; color: #e5e7eb; border: 1px solid #373b49; }
+  button:hover { opacity: 0.9; }
+
+  .previews {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 16px;
+    align-items: start;
+  }
+  .card-wrap {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+  }
+  .card-wrap canvas {
+    width: 100%;
+    max-width: 340px;
+    aspect-ratio: 4 / 5;
+    border-radius: 8px;
+    border: 1px solid #2b2f3a;
+    background: #141519;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+  }
+  .card-wrap button { width: 100%; font-size: 12px; padding: 8px; }
+</style>
+</head>
+<body>
+
+<header class="top-nav">
+  <a href="./index.html" class="nav-logo">🎀 KITTY DROP</a>
+  <div class="nav-links">
+    <a href="./index.html" class="nav-btn">신상 캘린더</a>
+    <a href="./card.html" class="nav-btn active">🎨 카드뉴스 생성기</a>
+  </div>
+</header>
+
+<div class="layout">
+  <div class="panel">
+    <div>
+      <h3>1. 카드뉴스 데이터 (JSON)</h3>
+      <div class="panel-sub">아래 항목을 수정하고 렌더링을 누르면 인스타 규격(1080×1350) 4장이 즉시 생성됩니다.</div>
+    </div>
+    <textarea id="jsonInput"></textarea>
+    <div class="btn-group">
+      <button class="pri" onclick="renderAll()">⚡ 4장 한 번에 렌더링</button>
+      <button class="sec" onclick="downloadAll()">💾 PNG 4장 일괄 다운로드</button>
+    </div>
+  </div>
+
+  <div class="previews" id="previews"></div>
+</div>
+
+<script>
+const SAMPLE_DATA = {
+  seasonTag: "2026.12 HELLO KITTY DROP",
+  coverTitle: "12월 헬로키티 신상\n가격·발매일 총정리",
+  coverSub: "세븐일레븐 한정 굿즈부터 12/23 다이어리 2차까지",
+  ctaKeyword: "키티",
+  ctaDesc: "댓글에 '키티' 남기면\n매장 재고조회 & 구매링크 바로 보내드려요",
+  items: [
+    { date:"12/09", store:"세븐일레븐", method:"현장", name:"산타/눈사람 키링세트", price:"19,900원", note:"스낵 동봉 · 일 2~4개 소량 순차 입고", emoji:"🎅" },
+    { date:"12/09", store:"세븐일레븐", method:"현장", name:"리스인형 과자세트", price:"54,900원", note:"자석 탈부착 얼굴 인형 · 벽걸이 리스", emoji:"🎄" },
+    { date:"12/09", store:"세븐일레븐", method:"현장", name:"트리쿠션 과자세트", price:"75,900원", note:"입체 트리 인테리어 쿠션 굿즈", emoji:"🧸" },
+    { date:"12/09", store:"세븐일레븐", method:"현장", name:"하트 티라미수 2종", price:"16,500원", note:"사전예약 완판 후 냉장 코너 현장 전개", emoji:"🍰" },
+    { date:"12/11", store:"컬리 단독", method:"온라인", name:"릴팡 내열유리용기 5종", price:"15,000원~", note:"500ml~2.3L 핑거플립 뚜껑 샛별배송", emoji:"🫙" },
+    { date:"12/23", store:"세븐일레븐", method:"재출시", name:"만년형 다이어리 (2차)", price:"9,900원", note:"1차 6만 개 완판 모델 재입고", emoji:"📒" }
+  ]
+};
+
+document.getElementById("jsonInput").value = JSON.stringify(SAMPLE_DATA, null, 2);
+
+const W = 1080, H = 1350;
+let canvases = [];
+
+function roundRect(ctx, x, y, w, h, r, fill, stroke) {
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, r);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke(); }
+}
+
+function drawHeader(ctx, tag, pageNum) {
+  roundRect(ctx, 72, 72, 380, 52, 26, "#22252e", "#2e323e");
+  ctx.fillStyle = "#ff6b93";
+  ctx.font = "700 22px Pretendard, sans-serif";
+  ctx.fillText(tag, 100, 106);
+  ctx.fillStyle = "#6b7280";
+  ctx.font = "700 24px Pretendard, sans-serif";
+  ctx.textAlign = "right";
+  ctx.fillText(`${pageNum} / 4`, W - 72, 106);
+  ctx.textAlign = "left";
+}
+
+function renderAll() {
+  let data;
+  try {
+    data = JSON.parse(document.getElementById("jsonInput").value);
+  } catch(e) {
+    alert("JSON 형식이 올바르지 않습니다: " + e.message);
+    return;
+  }
+
+  const box = document.getElementById("previews");
+  box.innerHTML = "";
+  canvases = [];
+
+  for (let i = 1; i <= 4; i++) {
+    const wrap = document.createElement("div");
+    wrap.className = "card-wrap";
+    const c = document.createElement("canvas");
+    c.width = W;
+    c.height = H;
+    const ctx = c.getContext("2d");
+
+    // 배경
+    ctx.fillStyle = "#121316";
+    ctx.fillRect(0, 0, W, H);
+    drawHeader(ctx, data.seasonTag, i);
+
+    // 슬라이드 1: 아이즈매거진식 강렬한 비주얼 후킹 표지
+    if (i === 1) {
+      roundRect(ctx, 72, 180, W - 144, 600, 36, "#1c1e26", "#2a2d38");
+      ctx.font = "160px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("🎀", W / 2, 510);
+      ctx.textAlign = "left";
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "800 68px Pretendard, sans-serif";
+      const lines = data.coverTitle.split("\n");
+      lines.forEach((line, idx) => ctx.fillText(line, 72, 890 + idx * 88));
+
+      ctx.fillStyle = "#9ca3af";
+      ctx.font = "500 32px Pretendard, sans-serif";
+      ctx.fillText(data.coverSub, 72, 1120);
+
+      roundRect(ctx, 72, 1190, 360, 68, 34, "#ff4d79");
+      ctx.fillStyle = "#fff";
+      ctx.font = "800 28px Pretendard, sans-serif";
+      ctx.fillText("넘겨서 가격표 보기 →", 108, 1234);
+    }
+
+    // 슬라이드 2: 알고가식 날짜/가격표 일목요연 요약 그리드
+    if (i === 2) {
+      ctx.fillStyle = "#fff";
+      ctx.font = "800 44px Pretendard, sans-serif";
+      ctx.fillText("한눈에 보는 발매일 · 가격표", 72, 195);
+
+      data.items.slice(0, 6).forEach((it, idx) => {
+        const y = 236 + idx * 172;
+        roundRect(ctx, 72, y, W - 144, 154, 24, "#1a1c23", "#282b36");
+
+        roundRect(ctx, 96, y + 20, 112, 44, 14, "#2b212f");
+        ctx.fillStyle = "#ff7aa0";
+        ctx.font = "800 24px Pretendard, sans-serif";
+        ctx.fillText(it.date, 114, y + 51);
+
+        ctx.fillStyle = "#9ca3af";
+        ctx.font = "600 20px Pretendard, sans-serif";
+        ctx.fillText(it.store, 102, y + 108);
+
+        ctx.beginPath();
+        ctx.arc(285, y + 77, 48, 0, Math.PI * 2);
+        ctx.fillStyle = "#252833";
+        ctx.fill();
+        ctx.font = "48px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(it.emoji || "🎀", 285, y + 93);
+        ctx.textAlign = "left";
+
+        ctx.fillStyle = "#f9fafb";
+        ctx.font = "700 30px Pretendard, sans-serif";
+        ctx.fillText(it.name, 360, y + 66);
+
+        ctx.fillStyle = "#9ca3af";
+        ctx.font = "500 22px Pretendard, sans-serif";
+        ctx.fillText(`[${it.method}] ${it.note}`, 360, y + 108);
+
+        ctx.fillStyle = "#ff6b93";
+        ctx.font = "900 32px Pretendard, sans-serif";
+        ctx.textAlign = "right";
+        ctx.fillText(it.price, W - 102, y + 86);
+        ctx.textAlign = "left";
+      });
+    }
+
+    // 슬라이드 3: 편의점·덕후식 구매 전 실전 팩트체크
+    if (i === 3) {
+      ctx.fillStyle = "#fff";
+      ctx.font = "800 44px Pretendard, sans-serif";
+      ctx.fillText("구매 전 팩트체크 & 재고 팁", 72, 195);
+
+      const tips = [
+        ["1. 세븐앱 재고찾기 주의", "앱 표시 수량은 최대 2일 지연될 수 있어\n출발 전 매장 유선 재고 확인이 안전합니다."],
+        ["2. 12/23 다이어리 2차 물량", "1차 6만 개 일주일 완판 모델(9,900원).\n당일픽업 2천원 쿠폰은 1.5만원 이상 조건."],
+        ["3. 온라인·팝업 동시 체크", "컬리 릴팡 유리용기(12/11 출시) 샛별배송,\n올리브영 오늘드림 매장 재고 병행 확인."]
+      ];
+
+      tips.forEach((t, idx) => {
+        const y = 250 + idx * 315;
+        roundRect(ctx, 72, y, W - 144, 276, 28, "#1a1c23", "#2a2e3a");
+        ctx.fillStyle = "#ff6b93";
+        ctx.font = "800 34px Pretendard, sans-serif";
+        ctx.fillText(t[0], 112, y + 74);
+
+        ctx.fillStyle = "#d1d5db";
+        ctx.font = "500 28px Pretendard, sans-serif";
+        t[1].split("\n").forEach((l, li) => ctx.fillText(l, 112, y + 144 + li * 48));
+      });
+    }
+
+    // 슬라이드 4: 댓글 자동 DM 전환 CTA
+    if (i === 4) {
+      roundRect(ctx, 72, 240, W - 144, 820, 36, "#1a1c23", "#ff4d79");
+      ctx.textAlign = "center";
+      ctx.font = "110px sans-serif";
+      ctx.fillText("💌", W / 2, 420);
+
+      ctx.fillStyle = "#fff";
+      ctx.font = "800 48px Pretendard, sans-serif";
+      data.ctaDesc.split("\n").forEach((l, li) => ctx.fillText(l, W / 2, 530 + li * 72));
+
+      roundRect(ctx, W / 2 - 240, 740, 480, 110, 55, "#ff4d79");
+      ctx.fillStyle = "#fff";
+      ctx.font = "900 40px Pretendard, sans-serif";
+      ctx.fillText(`댓글 키워드: [ ${data.ctaKeyword} ]`, W / 2, 810);
+
+      ctx.fillStyle = "#9ca3af";
+      ctx.font = "500 26px Pretendard, sans-serif";
+      ctx.fillText("저장해 두고 12/23 재출시 알림 놓치지 마세요 🎀", W / 2, 960);
+      ctx.textAlign = "left";
+    }
+
+    canvases.push(c);
+
+    const btn = document.createElement("button");
+    btn.className = "sec";
+    btn.textContent = `💾 ${i}번 슬라이드 PNG 저장`;
+    btn.onclick = () => {
+      const a = document.createElement("a");
+      a.download = `kitty-drop-${i}.png`;
+      a.href = c.toDataURL("image/png");
+      a.click();
+    };
+
+    wrap.appendChild(c);
+    wrap.appendChild(btn);
+    box.appendChild(wrap);
+  }
+}
+
+function downloadAll() {
+  canvases.forEach((c, idx) => {
+    setTimeout(() => {
+      const a = document.createElement("a");
+      a.download = `kitty-drop-${idx + 1}.png`;
+      a.href = c.toDataURL("image/png");
+      a.click();
+    }, idx * 250);
+  });
+}
+
+renderAll();
+</script>
+</body>
+</html>
