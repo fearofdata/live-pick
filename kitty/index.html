@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>헬로키티 신상 허브 · 2026년 12월 국내 출시·판매처 정리</title>
-<meta name="description" content="2026년 12월 기준 국내에서 실제 출시·판매 중인 헬로키티·산리오 신상 굿즈를 D-Day, 판매 방식, 가격표, 재고 조회 방법까지 한 번에 확인하세요.">
-<meta property="og:title" content="헬로키티 신상 허브">
-<meta property="og:description" content="세븐일레븐·스타벅스·올리브영·다이소·CU 헬로키티 신상 8건, D-Day와 재고 확인 링크까지.">
+<title>오늘의키티 · 헬로키티 신상·판매처 캘린더 (2026년 12월)</title>
+<meta name="description" content="2026년 12월 기준 국내에서 실제 출시·판매 중인 헬로키티·산리오 신상 굿즈를 캘린더, D-Day, 판매 방식, 가격표, 재고 조회 방법까지 한 번에 확인하세요.">
+<meta property="og:title" content="오늘의키티 · 오늘의 헬로키티 신상·판매처 캘린더">
+<meta property="og:description" content="세븐일레브·스타벅스·올리브영·다이소·CU 헬로키티 신상 8건, D-Day와 재고 확인 링크까지.">
+<meta name="theme-color" content="#16171b">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
@@ -29,6 +30,7 @@
 
   .disclosure{background:#101116;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted);text-align:center;padding:8px 16px}
   .disclosure b{color:var(--sub);font-weight:600}
+  .disclosure a{color:var(--sub);border-bottom:1px dotted #3d4250}
 
   header.site{position:sticky;top:0;z-index:40;background:rgba(22,23,27,.84);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
   .bar{max-width:var(--max);margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:18px}
@@ -198,32 +200,87 @@
   .rel .dot{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#1a1c22;border:1px solid var(--pink-line);font-size:17px;flex:none}
   .rel .t{font-size:12.5px;font-weight:700;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   body.modal-open{overflow:hidden}
+
+  /* ===== 추가: 탭 내비 · 신상 캘린더 · 문의 창구 · 토스트 ===== */
+  nav.top a.active{color:var(--ink);background:var(--pink-soft);border-color:var(--pink-line);font-weight:700}
+  nav.top a.ask{border-color:var(--pink-line);color:#ff85ad;font-weight:700}
+  nav.top a.ask:hover{background:var(--pink-soft);color:#ffa8c6}
+
+  .cal-card{margin:30px 0 0;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg-soft);padding:16px 18px 16px}
+  .cal-head{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+  .cal-head .t{font-size:14.5px;font-weight:800;letter-spacing:-.01em;margin:0}
+  .cal-head .s{margin:4px 0 0;font-size:12px;color:var(--muted);line-height:1.5}
+  .cal-nav{margin-left:auto;display:flex;align-items:center;gap:6px}
+  .cal-nav button{width:30px;height:30px;border-radius:9px;border:1px solid var(--line);background:var(--bg-card);color:var(--sub);font-size:15px;display:grid;place-items:center;line-height:1}
+  .cal-nav button:hover{color:var(--ink);border-color:#3d4250}
+  .cal-nav .m{font-size:13px;font-weight:800;min-width:76px;text-align:center;font-variant-numeric:tabular-nums}
+  .cal-week,.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+  .cal-week{margin-bottom:5px}
+  .cal-week span{font-size:11px;color:var(--muted);text-align:center;padding:2px 0;font-weight:700}
+  .cal-week span:first-child{color:#ff85ad}
+  .cal-cell{position:relative;min-height:56px;border-radius:10px;border:1px solid transparent;background:#1a1c22;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:5px 3px;transition:.14s}
+  .cal-cell .d{font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums;line-height:1}
+  .cal-cell.empty{background:transparent;border-color:transparent}
+  .cal-cell.has{cursor:pointer;border-color:var(--pink-line);background:rgba(255,77,141,.07)}
+  .cal-cell.has:hover{background:rgba(255,77,141,.15);transform:translateY(-1px)}
+  .cal-cell.today .d{color:var(--amber);font-weight:900}
+  .cal-cell.sel{background:var(--pink);border-color:var(--pink)}
+  .cal-cell.sel .d,.cal-cell.sel .n{color:#fff}
+  .cal-cell .ev{display:flex;gap:1px;font-size:11px;line-height:1}
+  .cal-cell .n{font-size:10px;font-weight:800;color:#ff9dbb;line-height:1}
+  @media (max-width:560px){.cal-card{padding:13px 12px}.cal-cell{min-height:47px}.cal-cell .ev{display:none}}
+
+  .date-filter{margin:16px 0 0}
+  .date-chip{display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border-radius:999px;
+    background:var(--pink-soft);border:1px solid var(--pink-line);color:#ff9dbb;font-size:13px;font-weight:700}
+  .date-chip b{color:#fff;font-weight:900}
+  .date-chip .x{font-size:15px;color:#ff9dbb;margin-left:2px}
+
+  .contact-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:16px;margin-bottom:16px}
+  @media (max-width:720px){.contact-grid{grid-template-columns:1fr}}
+  .contact-list{list-style:none;margin:0;padding:0;display:grid;gap:10px;font-size:13px;color:var(--sub);line-height:1.55}
+  .contact-list li{display:flex;gap:9px;align-items:flex-start}
+  .contact-list .k{color:var(--pink);font-weight:800;flex:none;width:15px;text-align:center}
+  .contact-form{display:grid;gap:9px}
+  .contact-form label{display:block;font-size:11.5px;color:var(--muted);font-weight:700}
+  .contact-form input,.contact-form select,.contact-form textarea{width:100%;margin-top:5px;background:var(--bg-soft);
+    border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--ink);font-size:13.5px;outline:0;font-family:inherit}
+  .contact-form input:focus,.contact-form select:focus,.contact-form textarea:focus{border-color:var(--pink-line);box-shadow:0 0 0 3px var(--pink-soft)}
+  .contact-form textarea{min-height:84px;resize:vertical;line-height:1.55}
+  .contact-form .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  @media (max-width:520px){.contact-form .row2{grid-template-columns:1fr}}
+
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(16px);opacity:0;
+    background:#262a33;border:1px solid var(--line);border-radius:12px;padding:11px 16px;font-size:13px;color:var(--ink);
+    box-shadow:0 16px 40px rgba(0,0,0,.5);transition:.24s;pointer-events:none;z-index:200;max-width:calc(100vw - 32px);text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
 </head>
 <body>
 
 <div class="disclosure">
-  <b>대가성 고지</b> · 이 페이지는 쿠팡파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 받을 수 있습니다. 가격·재고는 각 판매처 공식 안내가 우선입니다.
+  <b>대가성 고지</b> · 이 페이지는 쿠팡파트너스·네이버 쇼핑 커넥트 활동의 일환으로, 이에 따른 일정액의 수수료를 받을 수 있습니다. 가격·재고는 각 판매처 공식 안내가 우선입니다.
 </div>
 
 <header class="site">
   <div class="bar">
-    <a class="logo" href="#" aria-label="헬로키티 신상 허브 홈">
+    <a class="logo" href="index.html" aria-label="오늘의키티 홈">
       <span class="mark">🎀</span>
-      <span>헬로키티 신상 허브<small>HELLO KITTY NEW · 2026.12</small></span>
+      <span>오늘의키티<small>오늘의 헬로키티 신상·판매처 캘린더</small></span>
     </a>
-    <nav class="top">
-      <!-- 자리: 본인 인스타·블로그 주소로 바꾸세요 -->
-      <a href="#" data-slot="instagram">인스타그램</a>
-      <a href="#" data-slot="blog">블로그</a>
-      <a class="cta" href="card-generator.html">카드뉴스 만들기</a>
+    <nav class="top" aria-label="주요 메뉴">
+      <a href="#calendar" class="active" aria-current="page">신상 캘린더</a>
+      <a href="card-generator.html">🎨 3단계 생성기</a>
+      <a href="analytics.html">📊 클릭·수익 현황</a>
+      <a href="#" class="ask" id="btnContactTop">광고·제휴·공구 문의</a>
     </nav>
   </div>
 </header>
 
 <main>
   <section class="hero">
-    <span class="kicker">● 2026년 12월 국내 신상</span>
+    <span class="kicker">● 오늘의키티 · 2026년 12월 국내 신상</span>
     <h1>키티 신상, <em>한 번에</em> 확인하고<br>바로 사러 가기</h1>
     <p class="lead">
       세븐일레븐·스타벅스·올리브영·다이소·CU에서 실제로 팔고 있는 헬로키티·산리오 신상만 모았습니다.
@@ -243,21 +300,45 @@
     </div>
   </section>
 
+  <!-- 📅 신상 캘린더 -->
+  <section class="cal-card" id="calendar" aria-label="신상 캘린더">
+    <div class="cal-head">
+      <div>
+        <p class="t">📅 신상 캘린더</p>
+        <p class="s">날짜를 누르면 그날 출시·입고·종료되는 신상만 아래에 모아 보여줍니다.</p>
+      </div>
+      <div class="cal-nav">
+        <button id="calPrev" type="button" aria-label="이전 달">‹</button>
+        <span class="m" id="calLabel">2026.12</span>
+        <button id="calNext" type="button" aria-label="다음 달">›</button>
+      </div>
+    </div>
+    <div class="cal-week" aria-hidden="true"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+    <div class="cal-grid" id="calGrid"></div>
+  </section>
+
+  <div class="date-filter" id="dateFilter" hidden></div>
+
   <div class="filters" id="filters" role="group" aria-label="카테고리 필터"></div>
 
   <section class="grid" id="grid" aria-live="polite"></section>
 
-  <!-- 수익화 배너: 쿠팡파트너스 / 네이버 크리에이터샵 -->
+  <!-- 수익화 배너: 쿠팡파트너스 / 네이버 쇼핑커넥트 -->
   <div class="banner-grid">
-    <a class="banner coupang" href="https://partners.coupang.com" target="_blank" rel="nofollow sponsored noopener" data-slot="coupang-banner">
+    <a class="banner coupang" href="https://www.coupang.com/np/search?q=%ED%97%AC%EB%A1%9C%ED%82%A4%ED%8B%B0%20%EA%B5%BF%EC%A6%88" target="_blank" rel="nofollow sponsored noopener" data-slot="coupang-banner" data-track="1" data-vendor="coupang" data-vendor-label="쿠팡(파트너스)" data-kind="banner">
       <span class="b-label">쿠팡파트너스</span>
       <strong>키티 굿즈 최저가로 사기 →</strong>
-      <span class="b-sub">이 영역에 파트너스 다이나믹 배너 코드를 넣으면 수수료가 붙습니다</span>
+      <span class="b-sub">클릭이 기록됩니다 · affiliate-config.js의 링크로 교체하면 수수료가 붙습니다</span>
     </a>
-    <a class="banner naver" href="https://creator.shop.naver.com" target="_blank" rel="nofollow noopener" data-slot="creatorshop-banner">
-      <span class="b-label">네이버 크리에이터샵</span>
+    <a class="banner naver" href="https://search.shopping.naver.com/search/all?query=%ED%97%AC%EB%A1%9C%ED%82%A4%ED%8B%B0%20%EA%B5%BF%EC%A6%88" target="_blank" rel="nofollow noopener" data-slot="naver-banner" data-track="1" data-vendor="naver" data-vendor-label="네이버" data-kind="banner">
+      <span class="b-label">네이버 쇼핑 커넥트</span>
       <strong>추천템 모음 보기 →</strong>
-      <span class="b-sub">크리에이터샵 링크(예: cshop.naver.com/...)로 교체하세요</span>
+      <span class="b-sub">클릭이 기록됩니다 · 커넥트 링크로 교체하세요</span>
+    </a>
+    <a class="banner ask" href="#" id="btnContactBanner" style="grid-column:1/-1;background:linear-gradient(135deg,rgba(255,77,141,.16),rgba(255,77,141,.04));border-color:var(--pink-line)" data-track="1" data-vendor="contact" data-vendor-label="문의·제휴" data-kind="banner">
+      <span class="b-label">BRAND &amp; SHOP</span>
+      <strong style="color:#ff9dbb">광고·제휴·공구 문의 받습니다 →</strong>
+      <span class="b-sub">브랜드 협찬 · 공동구매 · 카드뉴스 원고 · 배너 광고</span>
     </a>
   </div>
 
@@ -268,26 +349,29 @@
 <footer class="site">
   <div class="foot">
     <div>
-      <h4>헬로키티 신상 허브</h4>
-      <p>2026년 12월 국내에서 실제 판매 중인 헬로키티·산리오 신상만 골라 정리합니다. 가격·재고·행사 기간은 확인 시점 기준이며, 판매처 사정에 따라 달라질 수 있습니다.</p>
-      <p>© 2026 · 개인이 운영하는 정보 페이지입니다. 산리오·각 브랜드와 공식 제휴 관계가 아닙니다.</p>
+      <h4>오늘의키티 · 오늘의 헬로키티 신상·판매처 캘린더</h4>
+      <p>2026년 12월 국내에서 실제 판매 중인 헬로키티·산리오 신상만 골라 캘린더로 정리합니다. 가격·재고·행사 기간은 확인 시점 기준이며, 판매처 사정에 따라 달라질 수 있습니다.</p>
+      <p>© 2026 오늘의키티 · 개인이 운영하는 정보 페이지입니다. 산리오·각 브랜드와 공식 제휴 관계가 아닙니다.</p>
     </div>
     <div>
       <h4>바로가기</h4>
       <ul>
-        <li><a href="card-generator.html">카드뉴스 생성기 (1080×1350)</a></li>
-        <li><a href="#" data-slot="instagram">인스타그램</a></li>
-        <li><a href="#" data-slot="blog">네이버 블로그</a></li>
+        <li><a href="#calendar">신상 캘린더</a></li>
+        <li><a href="card-generator.html">3단계 생성기 (카드뉴스·캡션·블로그)</a></li>
+        <li><a href="analytics.html">클릭·수익 현황</a></li>
+        <li><a href="#" id="btnContactFoot">광고·제휴·공구 문의</a></li>
+        <li><a href="#" id="footInsta" target="_blank" rel="noopener">인스타그램 @today.kitty.kr</a></li>
+        <li><a href="#" id="footBlog" target="_blank" rel="noopener">네이버 블로그</a></li>
       </ul>
     </div>
     <div>
       <h4>고지</h4>
       <ul>
         <li><a href="https://partners.coupang.com" target="_blank" rel="noopener nofollow sponsored">쿠팡파트너스</a></li>
-        <li><a href="https://creator.shop.naver.com" target="_blank" rel="noopener nofollow">네이버 크리에이터샵</a></li>
+        <li><a href="https://shell.naver.com/affiliate" target="_blank" rel="noopener nofollow">네이버 쇼핑 커넥트</a></li>
         <li><a href="data.json" target="_blank">데이터 원본 (data.json)</a></li>
       </ul>
-      <p style="margin-top:12px;font-size:12px">쿠팡파트너스 활동의 일환으로 수수료를 받을 수 있습니다.</p>
+      <p style="margin-top:12px;font-size:12px">쿠팡파트너스·네이버 쇼핑 커넥트 활동의 일환으로 수수료를 받을 수 있습니다.</p>
     </div>
   </div>
 </footer>
@@ -341,6 +425,62 @@
   </div>
 </div>
 
+<!-- 광고·제휴·공구 문의 창구 -->
+<div class="modal-wrap" id="contactWrap" hidden>
+  <div class="modal-bg" data-close="1"></div>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="cTitle">
+    <div class="modal-head">
+      <div class="thumb" aria-hidden="true">🤝</div>
+      <div style="min-width:0">
+        <div class="modal-meta"><span class="badge">AD · 제휴</span><span class="pill method">공구·협찬</span></div>
+        <h2 id="cTitle">광고·제휴·공구 문의</h2>
+        <p class="sub">브랜드·소품샵·판매처 담당자분들을 위한 창구입니다.</p>
+      </div>
+      <button class="modal-close" id="cClose" aria-label="닫기">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="contact-grid">
+        <div>
+          <p class="sec-title">받는 형태</p>
+          <ul class="contact-list">
+            <li><span class="k">1</span><span><b style="color:var(--ink)">제품 협찬·공동구매</b><br>카드뉴스 5장 + 인스타 캡션 + 블로그 원고를 한 번에 제작합니다.</span></li>
+            <li><span class="k">2</span><span><b style="color:var(--ink)">배너·원고 광고</b><br>헬로키티·산리오 신상 목록 안에서 노출됩니다.</span></li>
+            <li><span class="k">3</span><span><b style="color:var(--ink)">제휴·콜라보</b><br>판매처 링크 교차 노출, 공동 기획전 안내 등.</span></li>
+          </ul>
+          <p class="note" style="margin:14px 0 0" id="cNote">보내주실 내용: 브랜드·제품, 희망 일정, 캠페인 형태, 예산 범위.</p>
+        </div>
+        <form class="contact-form" id="cForm" autocomplete="off">
+          <div class="row2">
+            <label>브랜드·회사명<input id="cBrand" type="text" placeholder="예: 헬로키티컴퍼니(주)"></label>
+            <label>담당자·연락처<input id="cName" type="text" placeholder="이름/메일·전화"></label>
+          </div>
+          <label>문의 유형
+            <select id="cType">
+              <option>제품 협찬</option>
+              <option>공동구매(공구)</option>
+              <option>배너·원고 광고</option>
+              <option>제휴·콜라보</option>
+              <option>기타</option>
+            </select>
+          </label>
+          <label>희망 일정·내용<textarea id="cBody" placeholder="예: 12월 넷째 주 / 인스타 카드뉴스 2편 + 블로그 1편 / 제품 3종"></textarea></label>
+        </form>
+      </div>
+      <div class="actions" id="cActions">
+        <button class="btn primary" id="cMail" type="button">이메일로 문의 보내기</button>
+        <a class="btn" id="cInsta" href="#" target="_blank" rel="noopener">인스타 DM</a>
+        <button class="btn" id="cCopy" type="button">문의 내용 복사</button>
+      </div>
+      <p class="note" style="margin-top:0">이메일·인스타 주소는 <b>affiliate-config.js</b>의 <b>contact</b> 항목에서 바뀝니다. 답신은 위 연락처로 직접 드립니다.</p>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="affiliate-config.js"></script>
+<script src="kitty-track.js"></script>
+
 <!-- file:// 로 열어도 동작하도록 넣어둔 인라인 폴백. 배포 후에는 data.json을 먼저 읽습니다. -->
 <script id="fallback-data" type="application/json">{"title":"헬로키티 신상 허브","updated":"2026-12-12","notice":"가격·재고·행사 기간은 2026-12-12 확인 기준이며, 판매처 사정에 따라 달라질 수 있습니다. 가격이 확인되지 않은 상품은 가격을 비워 두었습니다.","categories":["편의점·마트","카페·푸드","뷰티·리빙","굿즈"],"sale_methods":["현장 판매","선착순","사전 예약","온라인 단독","온·오프라인","상시 판매"],"items":[{"id":"seven-wreath-set","date":"2026-12-09","date_label":"12.09 출시","badge":"신상","category":"편의점·마트","title":"헬로키티 리스인형세트","subtitle":"초록 리스 + 자석으로 떼는 헬로키티 얼굴 인형","store":"세븐일레븐","price":"54,900원","icon":"🎀","link":"https://www.yna.co.kr/view/AKR20261209026900030","link_label":"출시 보도 (연합뉴스)","coupang_keyword":"헬로키티 크리스마스 리스 인형","tags":["크리스마스","홈데코","한정"],"sale_method":"현장 판매","sale_note":"전국 매장, 점포별 입고 수량 한정","channel_type":"offline","dday":{"type":"ongoing","from":"2026-12-09"},"price_table":[{"name":"헬로키티 리스인형세트","released":"12.09","price":"54,900원","channel":"오프라인"},{"name":"헬로키티 트리쿠션세트","released":"12.09","price":"75,900원","channel":"오프라인"},{"name":"헬로키티 산타 봉제인형 키링","released":"12.09","price":"19,900원","channel":"오프라인"},{"name":"헬로키티 눈사람 봉제인형 키링","released":"12.09","price":"19,900원","channel":"오프라인"}],"channels":[{"label":"세븐일레븐 공식 앱 (재고찾기)","url":"https://www.7-eleven.co.kr/"},{"label":"출시 보도 (연합뉴스)","url":"https://www.yna.co.kr/view/AKR20261209026900030"}],"stock_guide":{"app":"세븐일레븐 앱","steps":["세븐일레븐 앱 실행 → 메뉴에서 '재고찾기' 선택","'헬로키티 리스' 검색 → 주변 점포별 재고 표시 확인","표시된 점포에 전화로 남은 수량 확인 후 방문"],"tip":"앱 재고는 실제 입고가 반영되기까지 최대 2일 늦을 수 있어요. 앱에 없어도 매장에 있는 경우가 있습니다."},"specs":[["가격","54,900원"],["출시","2026.12.09"],["판매처","세븐일레븐 전국 매장"],["구성","리스 + 헬로키티 인형(자석 탈부착) + 스낵"],["재고","점포별 입고·재고 상이, 세븐앱 재고찾기"]],"card_slides":[{"type":"cover","layout":"cover","tag":"크리스마스 홈데코","title":"리스에 키티\n얼굴이 붙는다","subtitle":"자석으로 떼었다 붙였다, 54,900원"},{"type":"table","layout":"table","title":"세븐일레븐 키티 굿즈 4종","note":"2026.12.09 출시 · 전국 매장"},{"type":"detail","layout":"detail","title":"실물 포인트 3가지","bullets":["초록 리스 가운데 헬로키티 얼굴 인형이 자석으로 탈부착","인형만 떼어 벽걸이 소품처럼 따로 사용 가능","스낵이 함께 들어 있어 연말 선물·홈파티용"]},{"type":"guide","layout":"guide","title":"헛걸음 줄이는 재고 확인","steps":["세븐일레븐 앱 → 재고찾기","상품명 검색 후 주변 점포 3곳 추리기","방문 전 전화로 남은 수량 확인"]},{"type":"cta","layout":"cta","title":"댓글에 [키티] 남겨주세요","body":"재고 조회 링크와 판매처 바로가기를 DM으로 보내드려요"}],"note":"세븐일레븐이 2026-12-09 공개한 크리스마스 기획 굿즈 4종 중 하나입니다."},{"id":"seven-keyring-set","date":"2026-12-09","date_label":"12.09 출시","badge":"신상","category":"굿즈","title":"헬로키티 산타·눈사람 봉제인형 키링","subtitle":"산타 복장과 눈사람 헬로키티, 2종 각 19,900원","store":"세븐일레븐","price":"각 19,900원","icon":"🎅","link":"https://www.chosun.com/economy/market_trend/2026/12/09/MQ3DANRSGZRWIM3CGZSWEMRVGY/","link_label":"출시 보도 (조선비즈)","coupang_keyword":"헬로키티 봉제인형 키링","tags":["크리스마스","키링","선물"],"sale_method":"현장 판매","sale_note":"전국 매장, 스낵 포함 기획","channel_type":"offline","dday":{"type":"ongoing","from":"2026-12-09"},"price_table":[{"name":"헬로키티 산타 봉제인형키링세트","released":"12.09","price":"19,900원","channel":"오프라인"},{"name":"헬로키티 눈사람 봉제인형키링세트","released":"12.09","price":"19,900원","channel":"오프라인"},{"name":"2종 함께 구매","released":"12.09","price":"39,800원","channel":"오프라인"}],"channels":[{"label":"세븐일레븐 공식 앱 (재고찾기)","url":"https://www.7-eleven.co.kr/"},{"label":"출시 보도 (조선비즈)","url":"https://www.chosun.com/economy/market_trend/2026/12/09/MQ3DANRSGZRWIM3CGZSWEMRVGY/"}],"stock_guide":{"app":"세븐일레븐 앱","steps":["앱 재고찾기에서 '헬로키티 산타' · '헬로키티 눈사람' 각각 검색","2종은 따로 입고되므로 재고도 따로 확인","매장 진열대보다 창고 재고가 남은 경우가 있어 직원에게 문의"],"tip":"키링 2종은 같은 점포에 둘 다 들어오지 않는 경우가 있어요. 한 곳에서 안 보이면 다른 점포도 확인해 보세요."},"specs":[["가격","각 19,900원 (2종 모두 39,800원)"],["출시","2026.12.09"],["판매처","세븐일레븐 전국 매장"],["구성","산타 봉제인형 키링 + 스낵 / 눈사람 봉제인형 키링 + 스낵"],["재고","점포별 입고·재고 상이, 세븐앱 재고찾기"]],"card_slides":[{"type":"cover","layout":"cover","tag":"2만원 이하 선물","title":"산타 키티\n눈사람 키티","subtitle":"각 19,900원, 둘 다 사면 39,800원"},{"type":"table","layout":"table","title":"키링 2종 가격표","note":"2026.12.09 출시 · 전국 매장"},{"type":"detail","layout":"detail","title":"실물 포인트 3가지","bullets":["빨간 산타 복장과 하얀 눈사람 모습 2종","가방·백팩·트리에 다는 연말 한정 디자인","스낵이 함께 들어 있는 기획 구성"]},{"type":"guide","layout":"guide","title":"2종 다 모으는 방법","steps":["앱에서 산타·눈사람을 각각 검색","점포별로 들어온 종류가 달라 두 곳 이상 확인","진열대에 없으면 직원에게 재고 문의"]},{"type":"cta","layout":"cta","title":"댓글에 [키티] 남겨주세요","body":"재고 조회 링크와 판매처 바로가기를 DM으로 보내드려요"}],"note":"세븐일레븐 크리스마스 기획 굿즈 4종 중 키링 2종입니다."},{"id":"seven-diary","date":"2026-11-28","date_label":"11.28 출시 · 2차 12.23","badge":"완판 · 2차","category":"편의점·마트","title":"산리오캐릭터즈 헬로키티 다이어리","subtitle":"A5 192페이지 만년형 + 투명 PET 스티커 1장","store":"세븐일레븐","price":"9,900원","icon":"📔","link":"https://www.yna.co.kr/view/AKR20261209026900030","link_label":"완판·2차 일정 보도 (연합뉴스)","coupang_keyword":"헬로키티 다이어리 2027 만년형","tags":["문구","만년형","가성비"],"sale_method":"선착순","sale_note":"1차 6만 개 완판, 2차 12월 23일","channel_type":"offline","dday":{"type":"upcoming","from":"2026-12-23","label":"2차"},"price_table":[{"name":"헬로키티 다이어리 (1차)","released":"11.28","price":"9,900원","channel":"오프라인"},{"name":"헬로키티 다이어리 2차 물량","released":"12.23","price":"9,900원","channel":"오프라인"},{"name":"구성","released":"-","price":"스티커 1장 포함","channel":"-"}],"channels":[{"label":"세븐일레븐 공식 앱 (재고찾기)","url":"https://www.7-eleven.co.kr/"},{"label":"완판·2차 일정 보도 (연합뉴스)","url":"https://www.yna.co.kr/view/AKR20261209026900030"}],"stock_guide":{"app":"세븐일레븐 앱","steps":["2차 물량은 2026-12-23 입고 예정, 당일 앱 재고찾기부터 확인","'헬로키티 다이어리' 검색 후 주변 점포 재고 표시 확인","입고 당일 오전에 매장 전화로 수량 확인"],"tip":"1차는 일주일 만에 6만 개가 완판됐어요. 2차도 같은 물량 규모로 공지되지 않아 당일 오전이 승부처입니다."},"specs":[["가격","9,900원"],["출시","2026.11.28 (1차) / 2026.12.23 (2차 물량)"],["규격","A5 148×210mm · 96매 192페이지"],["구성","먼슬리 26P · 위클리 126P · 노트 38P + 투명 스티커 1장"],["재고","1차 6만 개 완판, 2차는 12월 23일"]],"card_slides":[{"type":"cover","layout":"cover","tag":"완판 · 2차 대기","title":"9,900원\n키티 다이어리","subtitle":"6만 개 완판, 2차는 12월 23일"},{"type":"table","layout":"table","title":"다이어리 가격·일정","note":"2026.11.28 1차 · 12.23 2차"},{"type":"detail","layout":"detail","title":"실물 포인트 3가지","bullets":["날짜를 직접 쓰는 만년형이라 2027년에도 그대로","먼슬리 26P + 위클리 126P + 노트 38P 구성","투명 PET 스티커 1장 포함, 다꾸 용품 따로 필요 없음"]},{"type":"guide","layout":"guide","title":"2차 물량 잡는 순서","steps":["12월 23일 아침 앱 재고찾기 오픈","주변 점포 3곳 재고 비교","전화 확인 후 바로 방문"]},{"type":"cta","layout":"cta","title":"댓글에 [키티] 남겨주세요","body":"2차 일정과 재고 조회 링크를 DM으로 보내드려요"}],"note":"가격 9,900원은 세븐일레븐 상품 안내 기준입니다. 2차 물량은 1차와 같은 만년형 구성·같은 가격으로 2026-12-23 출시 예정입니다."},{"id":"seven-tiramisu","date":"2026-12-09","date_label":"12.09 현장 판매","badge":"현장판매","category":"카페·푸드","title":"헬로키티 하트 티라미수 2종","subtitle":"오리지널·딸기우유, 하트 숟가락으로 깨 먹는 케이크","store":"세븐일레븐","price":"각 16,500원","icon":"🍰","link":"https://www.yna.co.kr/view/AKR20261209026900030","link_label":"현장 판매 보도 (연합뉴스)","coupang_keyword":"헬로키티 하트 티라미수","tags":["케이크","크리스마스","디저트"],"sale_method":"현장 판매","sale_note":"사전예약은 12.07 종료, 12.09부터 매장 판매","channel_type":"offline","dday":{"type":"ongoing","from":"2026-12-09"},"price_table":[{"name":"헬로키티 하트 티라미수 오리지널","released":"12.09","price":"16,500원","channel":"오프라인"},{"name":"헬로키티 하트 티라미수 딸기우유","released":"12.09","price":"16,500원","channel":"오프라인"},{"name":"사전예약가 (종료)","released":"11.23~12.07","price":"14,900원","channel":"세븐앱"}],"channels":[{"label":"세븐일레븐 공식 앱","url":"https://www.7-eleven.co.kr/"},{"label":"현장 판매 보도 (연합뉴스)","url":"https://www.yna.co.kr/view/AKR20261209026900030"}],"stock_guide":{"app":"세븐일레븐 앱","steps":["앱 재고찾기에서 '헬로키티 하트 티라미수' 검색","냉장 디저트라 점포별 입고일이 다름","방문 전 전화로 오늘 입고 여부 확인"],"tip":"사전예약 2만 개가 완판된 상품이라 매장 물량도 빨리 빠집니다. 입고 요일을 물어보면 헛걸음이 줄어요."},"specs":[["가격","각 16,500원 (사전예약가 14,900원은 종료)"],["현장 판매","2026.12.09부터 전국 점포"],["판매처","세븐일레븐 매장"],["구성","오리지널·딸기우유 2종, 하트 숟가락 포함"],["재고","점포별 순차 입고, 물량 소진 시 종료"]],"card_slides":[{"type":"cover","layout":"cover","tag":"크리스마스 디저트","title":"하트 티라미수\n키티 에디션","subtitle":"하트 숟가락으로 톡 깨 먹는 재미"},{"type":"table","layout":"table","title":"티라미수 2종 가격","note":"2026.12.09부터 매장 판매"},{"type":"detail","layout":"detail","title":"실물 포인트 3가지","bullets":["오리지널(빨강)·딸기우유(분홍) 2종","사전예약 2만 개 조기 완판, 보냉백은 예약자 한정","1~2인용 소용량, 홈파티 메인 케이크로는 작음"]},{"type":"guide","layout":"guide","title":"오늘 입고 확인 순서","steps":["앱에서 '하트 티라미수' 재고 검색","냉장 진열대 대신 계산대 옆 확인","입고 요일을 직원에게 문의"]},{"type":"cta","layout":"cta","title":"댓글에 [키티] 남겨주세요","body":"재고 조회 링크와 판매처 바로가기를 DM으로 보내드려요"}],"note":"사전예약(2026-11-23~12-07)은 종료됐고, 2026-12-09부터 정가 16,500원에 매장 판매 중입니다."},{"id":"sb-dante-tumbler","date":"2026-12-02","date_label":"12.02 2차 MD","badge":"품절주의","category":"카페·푸드","title":"스위트 헬로키티 단테 텀블러 591ml","subtitle":"초록 리본 2차 MD, 눈 내리는 겨울 일러스트와 참 장식","store":"스타벅스","price":"53,000원","icon":"🥤","link":"https://www.shinsegaegroupnewsroom.com/starbucks-x-hello-kitty-christmas-promotion/","link_label":"협업 공식 발표 (신세계그룹 뉴스룸)","coupang_keyword":"헬로키티 텀블러","tags":["텀블러","크리스마스","한정"],"sale_method":"선착순","sale_note":"온·오프라인 동시, 같은 품목 1인 1개","channel_type":"both","dday":{"type":"until","from":"2026-11-19","to":"2026-12-31"},"price_table":[{"name":"SS 스위트 헬로키티 단테 텀블러 591ml","released":"12.02","price":"53,000원","channel":"온·오프라인"},{"name":"SS 스위트 헬로키티 조이 콜드컵 710ml","released":"12.02","price":"52,000원","channel":"온·오프라인"},{"name":"스위트 헬로키티 세라믹 머그 355ml","released":"12.02","price":"30,000원","channel":"온·오프라인"},{"name":"스위트 그린리본 헬로키티 인형","released":"12.02","price":"47,000원","channel":"온·오프라인"},{"name":"스위트 헬로키티 토트백","released":"12.02","price":"49,000원","channel":"온·오프라인"},{"name":"스위트 헬로키티 미니 오너먼트 세트 3P","released":"12.02","price":"42,000원","channel":"온·오프라인"}],"channels":[{"label":"스타벅스 코리아 (앱·온라인 스토어)","url":"https://www.starbucks.co.kr/"},{"label":"협업 공식 발표 (신세계그룹 뉴스룸)","url":"https://www.shinsegaegroupnewsroom.com/starbucks-x-hello-kitty-christmas-promotion/"}],"stock_guide":{"app":"스타벅스 앱","steps":["앱 → 온라인 스토어 → 텀블러 카테고리에서 품목 검색","매장은 공지의 'MD 미판매 매장' 목록 먼저 확인","매장별 재고는 공개되지 않아 오픈 시간에 맞춰 방문"],"tip":"출시 당일 오전 7시 8분에 단테 텀블러·조이 콜드컵·토트백이 품절 표시가 났어요. 재입고는 12월 11일 10시 추가 판매처럼 공지로만 안내됩니다."},"specs":[["가격","53,000원"],["출시","2026.12.02 (2차 MD 12종)"],["기간","2026.11.19~12.31 프로모션"],["판매처","스타벅스 앱 온라인 스토어·전국 매장·카카오 선물하기 등 8개 채널"],["구매 제한","같은 품목 1인 1개 (매장 1회·온라인 ID당)"]],"card_slides":[{"type":"cover","layout":"cover","tag":"스타벅스 2차 MD","title":"그린 리본\n키티 텀블러","subtitle":"591ml · 53,000원, 온라인은 당일 품절"},{"type":"table","layout":"table","title":"2차 MD 가격표","note":"2026.12.02 출시 · 11.19~12.31"},{"type":"detail","layout":"detail","title":"실물 포인트 3가지","bullets":["1차 빨간 리본과 다른 초록 리본 콘셉트","눈 내리는 겨울 풍경 일러스트 + 참 장식","온라인 구매분은 매장 교환·환불 불가"]},{"type":"guide","layout":"guide","title":"매장 재고 확인 순서","steps":["공지에서 MD 미판매 매장 목록 확인","스타벅스 앱 온라인 스토어 재고 먼저 확인","오픈 시간에 맞춰 매장 방문"]},{"type":"cta","layout":"cta","title":"댓글에 [키티] 남겨주세요","body":"재입고 소식과 판매 채널 링크를 DM으로 보내드려요"}],"note":"스타벅스 코리아 2차 MD 공지 기준 가격입니다. 12월 11일 오전 10시에 1·2차 MD 중 12종 추가 판매가 진행됐고, 스노우볼 데미 머그는 12월 중 출시 예정입니다."},{"id":"oy-esnature-toner","date":"2026-10-01","date_label":"10.01~12.31 기획전","badge":"기획전","category":"뷰티·리빙","title":"에스네이처 아쿠아 오아시스 토너 300ml 기획","subtitle":"산리오/헬로키티 기획, 크림 30ml + 말랑스티커 증정","store":"올리브영","price":"18,900원","icon":"🧴","link":"https://www.oliveyoung.co.kr/store/planshop/getPlanShopDetail.do?dispCatNo=500000100019529","link_label":"올리브영 기획전 (공식)","coupang_keyword":"에스네이처 아쿠아 오아시스 토너","tags":["스킨케어","콜라보","기획세트"],"sale_method":"온·오프라인","sale_note":"기획전 12.31까지, 매장·온라인 재고 상이","channel_type":"both","dday":{"type":"until","from":"2026-10-01","to":"2026-12-31"},"price_table":[{"name":"아쿠아 오아시스 토너 300ml 기획 (+크림 30ml·스티커)","released":"10.01","price":"18,900원 (정가 25,000원)","channel":"온·오프라인"},{"name":"아쿠아 오아시스 수분 젤크림 90ml 기획 (+러기지택)","released":"10.01","price":"22,900원 (정가 34,000원)","channel":"온·오프라인"}],"channels":[{"label":"올리브영 기획전 페이지","url":"https://www.oliveyoung.co.kr/store/planshop/getPlanShopDetail.do?dispCatNo=500000100019529"},{"label":"올리브영 공식 사이트","url":"https://www.oliveyoung.co.kr/store/main/main.do"}],"stock_guide":{"app":"올리브영 앱","steps":["올리브영 앱에서 상품명 검색","상품 페이지의 '매장 재고'에서 가까운 매장 확인","'오늘드림' 가능 매장이면 당일 수령 가능"],"tip":"기획전은 12월 31일까지예요. 기획 구성이 품절되면 단품만 남는 경우가 있어 구성품을 꼭 확인하세요."},"specs":[["판매가","18,900원 (정가 25,000원)"],["기간","2026.10.01~12.31 기획전"],["판매처","올리브영 온·오프라인"],["구성","토너 300ml + 크림 30ml + 말랑스티커"],["재고","매장·온라인 재고 상이, 일부 품목 일시품절"]],"card_slides":[{"type":"cover","layout":"cover","tag":"올리브영 기획전","title":"키티 토너\n18,900원","subtitle":"토너 300ml + 크림 30ml + 말랑스티커"},{"type":"table","layout":"table","title":"기획 2종 가격표","note":"2026.10.01~12.31"},{"type":"detail","layout":"detail","title":"실물 포인트 3가지","bullets":["올리브영 단독 산리오 콜라보 기획전 상품","정가 25,000원에서 18,900원으로 내려온 구성","같은 라인 젤크림 기획은 22,900원(정가 34,000원)"]},{"type":"guide","layout":"guide","title":"매장 재고 확인 순서","steps":["올리브영 앱에서 상품 검색","상품 페이지 '매장 재고' 확인","'오늘드림' 매장이면 당일 수령"]},{"type":"cta","layout":"cta","title":"댓글에 [키티] 남겨주세요","body":"기획전 링크와 재고 확인 방법을 DM으로 보내드려요"}],"note":"2026-12-12 올리브영 기획전 페이지에 표시된 가격 기준입니다."},{"id":"daiso-pocket-keyholder","date":"2026-12-12","date_label":"상시 판매 · 12.12 확인","badge":"1,500원","category":"굿즈","title":"산리오 헬로키티 포켓 키홀더 3종","subtitle":"카드 한 장 들어가는 뒤 포켓 + 볼체인, 1,500원","store":"다이소","price":"1,500원","icon":"🗝️","link":"https://www.daisomall.co.kr/pd/pdr/SCR_PDR_0001?pdNo=363033049","link_label":"다이소몰 상품 (공식)","coupang_keyword":"헬로키티 키홀더 카드 포켓","tags":["가성비","키홀더","상시"],"sale_method":"상시 판매","sale_note":"출시일 공지 없음, 매장 상시 진열","channel_type":"offline","dday":{"type":"always"},"price_table":[{"name":"포켓 키홀더 핑크 (품번 363033050)","released":"상시","price":"1,500원","channel":"오프라인"},{"name":"포켓 키홀더 블랙 (품번 363033049)","released":"상시","price":"1,500원","channel":"오프라인"},{"name":"포켓 키홀더 레드 (품번 363033048)","released":"상시","price":"1,500원","channel":"오프라인"}],"channels":[{"label":"다이소몰 상품 페이지","url":"https://www.daisomall.co.kr/pd/pdr/SCR_PDR_0001?pdNo=363033049"}],"stock_guide":{"app":"다이소몰","steps":["다이소몰에서 품번(363033049 등)으로 검색","가까운 매장에 재고 문의 (매장별 입고 상이)","온라인 구매 시 배송비 확인"],"tip":"1,500원 상품이라 온라인 주문은 배송비가 더 클 수 있어요. 매장 방문이 낫습니다."},"specs":[["가격","1,500원 (개당)"],["품번","363033050 핑크 · 363033049 블랙 · 363033048 레드"],["판매처","다이소 매장·다이소몰"],["크기","약 8.6 × 5.4cm"],["재고","매장별 입고 상이"]],"card_slides":[{"type":"cover","layout":"cover","tag":"1,500원 가성비","title":"1,500원\n키티 키홀더","subtitle":"카드가 들어가는 뒤 포켓, 3가지 색"},{"type":"table","layout":"table","title":"색상·품번 정리","note":"상시 판매 · 2026.12.12 확인"},{"type":"detail","layout":"detail","title":"실물 포인트 3가지","bullets":["헬로키티를 뒤집으면 카드 수납 포켓이 나옴","가방·파우치에 볼체인으로 연결","핑크·블랙·레드 3색, 품번이 각각 다름"]},{"type":"guide","layout":"guide","title":"매장에서 찾는 방법","steps":["다이소몰에서 품번으로 검색","매장 문의 전 품번 메모","온라인은 배송비가 상품값보다 클 수 있음"]},{"type":"cta","layout":"cta","title":"댓글에 [키티] 남겨주세요","body":"품번과 다이소몰 링크를 DM으로 보내드려요"}],"note":"출시일이 따로 공지되지 않은 상시 판매 상품이라, 날짜는 마지막 확인일(2026-12-12)로 표기했습니다."},{"id":"cu-star-jelly","date":"2026-10-29","date_label":"10.29 출시 · 2+1 ~12.31","badge":"2+1","category":"편의점·마트","title":"서주 산리오별빛젤리","subtitle":"야광 띠부씰 20종 + 시크릿 5종, 2+1 행사 중","store":"CU","price":"2,500원","icon":"🍬","link":"https://cu.bgfretail.com/product/view.do?category=product&gdIdx=28355","link_label":"CU 상품 (공식)","coupang_keyword":"산리오 별빛젤리 띠부씰","tags":["젤리","띠부씰","2+1"],"sale_method":"상시 판매","sale_note":"2+1 행사 12.01~12.31, 편의점 4사 동시","channel_type":"offline","dday":{"type":"until","from":"2026-10-29","to":"2026-12-31","label":"행사 종료"},"price_table":[{"name":"서주 산리오별빛젤리","released":"10.29","price":"2,500원","channel":"오프라인"},{"name":"2+1 적용 시","released":"12.01~12.31","price":"개당 1,670원","channel":"오프라인"}],"channels":[{"label":"CU 상품 페이지","url":"https://cu.bgfretail.com/product/view.do?category=product&gdIdx=28355"},{"label":"CU 공식 사이트","url":"https://cu.bgfretail.com/"}],"stock_guide":{"app":"포켓CU","steps":["포켓CU 앱에서 '산리오별빛젤리' 검색","상품 페이지에서 행사·매장 재고 확인","GS25는 우리동네GS, 세븐일레븐은 세븐일레븐 앱에서도 확인"],"tip":"편의점 4사가 같은 2+1 행사를 해요. 띠부씰 랜덤이라 같은 상품을 여러 개 사는 게 유리합니다."},"specs":[["가격","2,500원 (2+1 시 개당 1,670원)"],["출시","2026.10.29"],["행사","2+1 · 2026.12.01~12.31"],["판매처","CU (이마트24·GS25·세븐일레븐도 2+1 행사)"],["구성","별·달 모양 젤리 + 산리오 야광 띠부씰 20종 + 시크릿 5종"]],"card_slides":[{"type":"cover","layout":"cover","tag":"편의점 2+1","title":"산리오\n별빛젤리","subtitle":"띠부씰 20종 + 시크릿 5종, 지금 2+1"},{"type":"table","layout":"table","title":"가격·행사 정리","note":"2026.12.01~12.31 2+1"},{"type":"detail","layout":"detail","title":"실물 포인트 3가지","bullets":["별·달 모양 말랑쫀득 젤리","야광 띠부씰 20종, 시크릿 5종이 숨어 있음","2+1이라 개당 1,670원꼴"]},{"type":"guide","layout":"guide","title":"띠부씰 모으는 순서","steps":["포켓CU에서 행사·재고 확인","2+1이라 3개씩 구매","GS25는 우리동네GS에서 동일 행사 확인"]},{"type":"cta","layout":"cta","title":"댓글에 [키티] 남겨주세요","body":"행사 링크와 재고 확인 방법을 DM으로 보내드려요"}],"note":"가격·행사 정보는 2026-12-09 CU 공식 확인 기준입니다. 매장마다 행사 적용이 다를 수 있습니다."}]}</script>
 
@@ -351,7 +491,17 @@
   var FALLBACK = {};
   try { FALLBACK = JSON.parse(document.getElementById("fallback-data").textContent || "{}"); } catch (e) { FALLBACK = {}; }
 
-  var state = { q: "", cat: "전체", data: null, byId: {} };
+  var state = { q: "", cat: "전체", date: "", data: null, byId: {} };
+
+  /* 수익화·추적 설정 */
+  var CFG = window.KITTY_CONFIG || {};
+  var AFF = CFG.affiliate || {};
+  var TRACK = window.KITTY_TRACK || {
+    track: function () { return null; },
+    read: function () { return []; },
+    detectVendor: function () { return { key: "official", label: "원문·공식" }; }
+  };
+
   var el = {
     grid: document.getElementById("grid"), filters: document.getElementById("filters"),
     q: document.getElementById("q"), clearQ: document.getElementById("clearQ"),
@@ -425,6 +575,7 @@
     var q = state.q.trim().toLowerCase();
     return items().filter(function (it) {
       if (state.cat !== "전체" && it.category !== state.cat) return false;
+      if (state.date && itemDates(it).indexOf(state.date) === -1) return false;
       if (!q) return true;
       var hay = [it.title, it.subtitle, it.store, it.category, it.badge, it.sale_method,
         (it.tags || []).join(" "), it.price, it.date_label]
@@ -484,7 +635,257 @@
     el.grid.innerHTML = list.map(cardHTML).join("");
   }
 
-  function render() { renderStats(); renderFilters(); renderGrid(); syncFromHash(); }
+  function render() { renderStats(); renderFilters(); renderCalendar(); renderDateFilter(); renderGrid(); syncFromHash(); }
+
+  /* ---------- 신상 캘린더 ---------- */
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  function fmtDate(iso) {
+    var p = String(iso || "").split("-");
+    if (p.length !== 3) return iso;
+    var d = parseD(iso);
+    var dow = d ? "일월화수목금토".charAt(d.getDay()) : "";
+    return p[1] + "." + p[2] + (dow ? " (" + dow + ")" : "");
+  }
+  function itemDates(it) {
+    var out = [];
+    if (it.date) out.push(it.date);
+    var d = it.dday || {};
+    if (d.from && out.indexOf(d.from) === -1) out.push(d.from);
+    if (d.to && out.indexOf(d.to) === -1) out.push(d.to);
+    return out;
+  }
+  function eventMap() {
+    var map = {};
+    function push(date, it, label, kind) {
+      if (!date) return;
+      (map[date] = map[date] || []).push({ it: it, label: label, kind: kind });
+    }
+    items().forEach(function (it) {
+      var d = it.dday || {};
+      if (it.date) push(it.date, it, "출시", "release");
+      if (d.from && d.from !== it.date) push(d.from, it, (d.label || "") + " 시작", "release");
+      if (d.to) push(d.to, it, "행사·판매 종료", "end");
+    });
+    return map;
+  }
+
+  var calState = { y: 0, m: 0 };
+  function calInit() {
+    var t = todayLocal();
+    calState.y = t.getFullYear();
+    calState.m = t.getMonth();
+    var map = eventMap();
+    var prefix = calState.y + "-" + pad2(calState.m + 1);
+    var has = false;
+    Object.keys(map).forEach(function (k) { if (k.indexOf(prefix) === 0) has = true; });
+    if (!has) {
+      var dates = Object.keys(map).sort();
+      if (dates.length) {
+        var p = dates[dates.length - 1].split("-").map(Number);
+        calState.y = p[0]; calState.m = p[1] - 1;
+      }
+    }
+  }
+
+  function renderCalendar() {
+    var grid = document.getElementById("calGrid");
+    if (!grid) return;
+    if (!calState.y) calInit();
+    var map = eventMap();
+    var y = calState.y, m = calState.m;
+    var label = document.getElementById("calLabel");
+    if (label) label.textContent = y + "." + pad2(m + 1);
+
+    var startDow = new Date(y, m, 1).getDay();
+    var daysIn = new Date(y, m + 1, 0).getDate();
+    var t = todayLocal();
+    var html = "";
+    var i;
+    for (i = 0; i < startDow; i++) html += '<span class="cal-cell empty" aria-hidden="true"></span>';
+
+    for (var d = 1; d <= daysIn; d++) {
+      var key = y + "-" + pad2(m + 1) + "-" + pad2(d);
+      var evs = map[key] || [];
+      var isToday = t.getFullYear() === y && t.getMonth() === m && t.getDate() === d;
+      var isSel = state.date === key;
+      var cls = "cal-cell" + (evs.length ? " has" : "") + (isToday ? " today" : "") + (isSel ? " sel" : "");
+      var aria = (m + 1) + "월 " + d + "일 · " + (evs.length ? "신상 " + evs.length + "건 (" + evs.map(function (e) { return e.it.title; }).join(", ") + ")" : "일정 없음");
+      html += '<button type="button" class="' + cls + '"' + (evs.length ? ' data-date="' + key + '"' : ' disabled') + ' aria-label="' + esc(aria) + '">' +
+        '<span class="d">' + d + "</span>" +
+        (evs.length ? '<span class="ev" aria-hidden="true">' + evs.slice(0, 3).map(function (e) { return "<i>" + esc(e.it.icon || "•") + "</i>"; }).join("") + "</span>" : "") +
+        (evs.length ? '<span class="n">' + evs.length + "</span>" : "") +
+        "</button>";
+    }
+    grid.innerHTML = html;
+  }
+
+  function renderDateFilter() {
+    var box = document.getElementById("dateFilter");
+    if (!box) return;
+    if (!state.date) { box.hidden = true; box.innerHTML = ""; return; }
+    var n = filtered().length;
+    box.hidden = false;
+    box.innerHTML = '<button type="button" class="date-chip" id="clearDate">📅 ' + esc(fmtDate(state.date)) +
+      " 신상 <b>" + n + '</b>건 <span class="x" aria-hidden="true">×</span></button>';
+  }
+
+  /* ---------- 제휴 링크 · 클릭 트래킹 ---------- */
+  function affiliateUrl(key, keyword, fallback) {
+    var c = AFF[key];
+    if (!c || c.enabled === false) return fallback;
+    var tpl = c.linkTemplate || "";
+    if (!tpl) return fallback;
+    var url = tpl.replace(/\{keyword\}/g, encodeURIComponent(keyword || ""))
+                 .replace(/\{itemId\}/g, encodeURIComponent(keyword || ""));
+    var params = c.params || {};
+    Object.keys(params).forEach(function (k) {
+      if (params[k]) url += (url.indexOf("?") === -1 ? "?" : "&") + encodeURIComponent(k) + "=" + encodeURIComponent(params[k]);
+    });
+    return url;
+  }
+
+  function tagTrack(a, it, vendor, kind, label) {
+    if (!a) return;
+    a.setAttribute("data-track", "1");
+    a.setAttribute("data-vendor", vendor);
+    a.setAttribute("data-vendor-label", label || vendor);
+    a.setAttribute("data-item", it ? it.id : "");
+    a.setAttribute("data-kind", kind);
+  }
+
+  function hashId() {
+    var id = "";
+    try { id = decodeURIComponent((location.hash || "").replace(/^#\/?/, "")); } catch (e) { id = ""; }
+    return id;
+  }
+
+  function trackAnchor(a) {
+    var vendor = a.getAttribute("data-vendor") || "";
+    var label = a.getAttribute("data-vendor-label") || "";
+    if (!vendor) {
+      var det = TRACK.detectVendor(a.href);
+      vendor = det.key; label = det.label;
+    }
+    var itemId = a.getAttribute("data-item") || "";
+    if (!itemId) {
+      var hid = hashId();
+      if (state.byId[hid]) itemId = hid;
+    }
+    var it = state.byId[itemId];
+    var rec = {
+      itemId: itemId || "-",
+      itemTitle: it ? it.title : (a.getAttribute("data-item-title") || ""),
+      store: it ? it.store : "",
+      vendor: vendor, vendorLabel: label,
+      kind: a.getAttribute("data-kind") || "link",
+      url: a.href || "",
+      page: "index.html"
+    };
+    if (typeof window.trackClick === "function") window.trackClick(rec);
+    else TRACK.track(rec);
+  }
+
+  /* ---------- 토스트 · 복사 ---------- */
+  function toast(msg) {
+    var t = document.getElementById("toast");
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { t.classList.remove("show"); }, 2400);
+  }
+  function copyText(txt, okMsg) {
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = txt;
+      ta.style.position = "fixed"; ta.style.top = "-1000px"; ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      ta.remove();
+      toast(ok ? okMsg : "복사가 막혔어요. 내용을 직접 선택해 복사해 주세요.");
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function () { toast(okMsg); }, fallback);
+    } else fallback();
+  }
+
+  /* ---------- 광고·제휴·공구 문의 ---------- */
+  function contactText() {
+    var get = function (id) { var n = document.getElementById(id); return n ? n.value : ""; };
+    var type = get("cType") || "문의";
+    return [
+      "[오늘의키티] " + type + " 문의",
+      "",
+      "· 브랜드·회사: " + (get("cBrand") || "-"),
+      "· 담당자·연락처: " + (get("cName") || "-"),
+      "· 문의 유형: " + type,
+      "",
+      (get("cBody") || "-")
+    ].join("\n");
+  }
+  function openContact() {
+    var wrap = document.getElementById("contactWrap");
+    if (!wrap) return;
+    wrap.hidden = false;
+    wrap.classList.add("open");
+    document.body.classList.add("modal-open");
+
+    var c = CFG.contact || {};
+    var mail = document.getElementById("cMail");
+    if (mail) mail.style.display = c.email ? "" : "none";
+    var insta = document.getElementById("cInsta");
+    if (insta) {
+      if (c.instagramDm) insta.href = c.instagramDm;
+      insta.style.display = c.instagramDm ? "" : "none";
+    }
+    var note = document.getElementById("cNote");
+    if (note) {
+      var parts = [];
+      if (c.email) parts.push(c.email);
+      if (c.instagram) parts.push("인스타 DM " + c.instagram);
+      note.innerHTML = (parts.length ? "연락처 <b style='color:#ff9dbb'>" + esc(parts.join(" · ")) + "</b><br>" : "") +
+        esc(c.responseNote || "보내주실 내용: 브랜드·제품, 희망 일정, 캠페인 형태, 예산 범위.");
+    }
+    var brand = document.getElementById("cBrand");
+    if (brand) setTimeout(function () { brand.focus({ preventScroll: true }); }, 60);
+    if (typeof window.trackClick === "function") {
+      window.trackClick({ vendor: "contact", vendorLabel: "문의·제휴", kind: "inquiry-open", page: "index.html" });
+    }
+  }
+  function closeContact() {
+    var wrap = document.getElementById("contactWrap");
+    if (!wrap) return;
+    wrap.classList.remove("open");
+    wrap.hidden = true;
+    document.body.classList.remove("modal-open");
+  }
+  function sendInquiry() {
+    var c = CFG.contact || {};
+    var txt = contactText();
+    if (window.trackClick) {
+      window.trackClick({ vendor: "contact", vendorLabel: "문의·제휴", kind: "inquiry", page: "index.html" });
+    }
+    if (!c.email) { copyText(txt, "문의 내용을 복사했어요. 연락처로 붙여넣어 보내주세요."); return; }
+    var href = "mailto:" + encodeURIComponent(c.email) +
+      "?subject=" + encodeURIComponent(c.emailSubject || "[오늘의키티] 광고·제휴 문의") +
+      "&body=" + encodeURIComponent(txt);
+    location.href = href;
+  }
+
+  /* ---------- 설정 반영 ---------- */
+  function initConfig() {
+    var s = CFG.site || {};
+    var fi = document.getElementById("footInsta");
+    if (fi) { if (s.instagram) fi.href = s.instagram; else fi.style.display = "none"; }
+    var fb = document.getElementById("footBlog");
+    if (fb) { if (s.blog) fb.href = s.blog; else fb.style.display = "none"; }
+    var cb = document.querySelector('[data-slot="coupang-banner"]');
+    if (cb) cb.href = affiliateUrl("coupang", s.bannerKeyword || "헬로키티 굿즈", cb.href);
+    var nb = document.querySelector('[data-slot="naver-banner"]');
+    if (nb) nb.href = affiliateUrl("naver", s.bannerKeyword || "헬로키티 굿즈", nb.href);
+  }
 
   /* ---------- 모달 ---------- */
   function openModal(id) {
@@ -518,14 +919,23 @@
     el.mLink.href = it.link || "#";
     el.mLink.textContent = (it.link_label || "원문 보기") + " ↗";
     el.mLink.style.display = it.link ? "" : "none";
+    tagTrack(el.mLink, it, "official", "source", "원문·공식");
 
     var kw = it.coupang_keyword || (it.title + " " + (it.store || ""));
-    el.mCoupang.href = "https://www.coupang.com/np/search?q=" + encodeURIComponent(kw);
+    el.mCoupang.href = affiliateUrl("coupang", kw, "https://www.coupang.com/np/search?q=" + encodeURIComponent(kw));
+    tagTrack(el.mCoupang, it, "coupang", "affiliate", ((AFF.coupang || {}).label) || "쿠팡(파트너스)");
     el.mCard.href = "card-generator.html?id=" + encodeURIComponent(it.id);
 
     var chs = it.channels || [];
     el.mChannels.innerHTML = chs.length ? chs.map(function (c) {
-      return '<a class="btn sm" href="' + esc(c.url) + '" target="_blank" rel="noopener nofollow">' + esc(c.label) + " ↗</a>";
+      var v = TRACK.detectVendor(c.url) || { key: "official", label: "원문·공식" };
+      if (v.key === "official" && it.store && TRACK.vendorForStore) {
+        var sv = TRACK.vendorForStore(it.store);
+        if (sv) v = sv;
+      }
+      return '<a class="btn sm" href="' + esc(c.url) + '" target="_blank" rel="noopener nofollow" data-track="1" data-vendor="' +
+        esc(v.key) + '" data-vendor-label="' + esc(v.label) + '" data-item="' + esc(it.id) + '" data-kind="channel">' +
+        esc(c.label) + " ↗</a>";
     }).join("") : '<span style="color:#767b8b;font-size:12.5px">등록된 직통 링크가 없습니다.</span>';
 
     var sg = it.stock_guide;
@@ -606,11 +1016,80 @@
     if (e.target.getAttribute("data-close") === "1") location.hash = "";
   });
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && el.wrap.classList.contains("open")) location.hash = "";
+    if (e.key !== "Escape") return;
+    var cw = document.getElementById("contactWrap");
+    if (cw && cw.classList.contains("open")) { closeContact(); return; }
+    if (el.wrap.classList.contains("open")) location.hash = "";
   });
   window.addEventListener("hashchange", syncFromHash);
 
+  /* ---------- 캘린더 · 날짜 필터 ---------- */
+  var calPrev = document.getElementById("calPrev");
+  var calNext = document.getElementById("calNext");
+  function shiftMonth(delta) {
+    var d = new Date(calState.y, calState.m + delta, 1);
+    calState.y = d.getFullYear();
+    calState.m = d.getMonth();
+    renderCalendar();
+  }
+  if (calPrev) calPrev.addEventListener("click", function () { shiftMonth(-1); });
+  if (calNext) calNext.addEventListener("click", function () { shiftMonth(1); });
+
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+
+    var cell = t.closest(".cal-cell[data-date]");
+    if (cell) {
+      var key = cell.getAttribute("data-date");
+      state.date = state.date === key ? "" : key;
+      renderCalendar();
+      renderDateFilter();
+      renderGrid();
+      var df = document.getElementById("dateFilter");
+      if (df && state.date && df.scrollIntoView) df.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    if (t.closest("#clearDate")) {
+      state.date = "";
+      renderCalendar();
+      renderDateFilter();
+      renderGrid();
+      return;
+    }
+
+    var ask = t.closest("#btnContactTop, #btnContactFoot, #btnContactBanner");
+    if (ask) { e.preventDefault(); openContact(); return; }
+
+    var trackable = t.closest("a[data-track]");
+    if (trackable) trackAnchor(trackable);
+  });
+
+  /* ---------- 문의 모달 이벤트 ---------- */
+  var cWrap = document.getElementById("contactWrap");
+  if (cWrap) {
+    cWrap.addEventListener("click", function (e) {
+      if (e.target.getAttribute("data-close") === "1") closeContact();
+    });
+  }
+  var cClose = document.getElementById("cClose");
+  if (cClose) cClose.addEventListener("click", closeContact);
+  var cMail = document.getElementById("cMail");
+  if (cMail) cMail.addEventListener("click", sendInquiry);
+  var cCopy = document.getElementById("cCopy");
+  if (cCopy) cCopy.addEventListener("click", function () {
+    copyText(contactText(), "문의 내용을 복사했어요.");
+    if (window.trackClick) window.trackClick({ vendor: "contact", vendorLabel: "문의·제휴", kind: "inquiry-copy", page: "index.html" });
+  });
+  var cForm = document.getElementById("cForm");
+  if (cForm) cForm.addEventListener("submit", function (e) { e.preventDefault(); sendInquiry(); });
+  var cInsta = document.getElementById("cInsta");
+  if (cInsta) cInsta.addEventListener("click", function () {
+    if (window.trackClick) window.trackClick({ vendor: "instagram", vendorLabel: "인스타그램", kind: "inquiry", page: "index.html" });
+  });
+
   /* ---------- 시작 ---------- */
+  initConfig();
   loadData().then(function (d) {
     state.data = (d && d.items) ? d : { items: [], categories: [], updated: "" };
     if (!state.data.categories || !state.data.categories.length) {

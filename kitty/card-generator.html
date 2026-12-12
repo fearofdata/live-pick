@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>카드뉴스 생성기 · 헬로키티 신상 (1080×1350)</title>
-<meta name="description" content="아이즈매거진식 후킹 표지 + 알고가식 가격표 + 편의점 재고 가이드 + DM CTA, 5장 카드뉴스를 브라우저에서 바로 PNG로 저장.">
+<title>3단계 생성기 · 오늘의키티 (카드뉴스·캡션·블로그)</title>
+<meta name="description" content="발매 전(D-N)·발매 당일(D-Day)·발매 후(D+N) 3단계로 문구가 바뀌는 카드뉴스 생성기. 1080×1350 5장 PNG + 인스타 캡션·해시태그 + 블로그 SEO 원고를 원클릭 복사.">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -95,6 +95,34 @@
     background:#262a33;border:1px solid var(--line);border-radius:12px;padding:11px 16px;font-size:13px;
     box-shadow:0 16px 40px rgba(0,0,0,.5);transition:.25s;pointer-events:none;z-index:99}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* ===== 추가: 발매 단계 탭 / 발행 문구 패널 ===== */
+  .stage-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .stage-tabs button{padding:9px 5px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);
+    display:flex;flex-direction:column;align-items:center;gap:2px;transition:.15s}
+  .stage-tabs button b{font-size:12.5px;font-weight:800;color:var(--sub);white-space:nowrap}
+  .stage-tabs button small{font-size:10.5px;color:var(--muted);white-space:nowrap}
+  .stage-tabs button:hover{border-color:#3d4250}
+  .stage-tabs button[aria-pressed="true"]{background:var(--pink-soft);border-color:var(--pink-line)}
+  .stage-tabs button[aria-pressed="true"] b{color:#fff}
+  .stage-tabs button[aria-pressed="true"] small{color:#ff9dbb}
+
+  .publish{width:100%;max-width:640px;margin-top:8px;border:1px solid var(--line);border-radius:16px;
+    background:var(--panel);overflow:hidden}
+  .publish-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid var(--line)}
+  .publish-head strong{font-size:13px;font-weight:800}
+  .publish-head .st{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 8px;white-space:nowrap}
+  .pub-tabs{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+  .pub-tabs button{font-size:11.5px;font-weight:700;color:var(--sub);border:1px solid var(--line);background:var(--panel2);
+    border-radius:8px;padding:6px 9px;white-space:nowrap}
+  .pub-tabs button[aria-pressed="true"]{background:var(--pink);border-color:var(--pink);color:#fff}
+  .publish textarea{width:100%;border:0;background:#171920;min-height:250px;max-height:460px;padding:14px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;line-height:1.7;color:var(--ink);
+    resize:vertical;outline:0;display:block}
+  .pub-foot{display:flex;align-items:center;gap:8px;padding:10px 14px;border-top:1px solid var(--line);font-size:11.5px;color:var(--muted);flex-wrap:wrap}
+  .pub-foot .sp{margin-left:auto}
+  .pub-foot .mini{cursor:pointer}
+  .pub-note{margin:0;padding:0 14px 12px;font-size:11px;color:var(--muted);line-height:1.6}
 </style>
 </head>
 <body>
@@ -102,8 +130,18 @@
   <aside class="panel">
     <div class="brand">
       <span class="mark">🎀</span>
-      <span><strong>카드뉴스 생성기</strong><small>1080×1350 · 5장 · 미리보기 즉시 반영</small></span>
+      <span><strong>오늘의키티 · 3단계 생성기</strong><small>발매 전 · 당일 · 후 / 1080×1350 5장</small></span>
     </div>
+
+    <section class="group">
+      <label class="lbl">발매 단계 (D-N → D-Day → D+N)</label>
+      <div class="stage-tabs" id="stageTabs" role="group" aria-label="발매 단계">
+        <button type="button" data-stage="pre" aria-pressed="false"><b>발매 전</b><small>D-N 기대감</small></button>
+        <button type="button" data-stage="launch" aria-pressed="true"><b>발매 당일</b><small>판매처 총정리</small></button>
+        <button type="button" data-stage="post" aria-pressed="false"><b>발매 후</b><small>실물 후기</small></button>
+      </div>
+      <p class="hint" id="stageHint">단계를 고르면 5장 카드 문구·뱃지·태그와 캡션·블로그 원고가 함께 바뀝니다.</p>
+    </section>
 
     <section class="group">
       <label class="lbl" for="itemSelect">아이템 (data.json)</label>
@@ -135,12 +173,12 @@
       <label class="lbl">공통 설정</label>
       <div class="field">
         <label for="fHandle">계정 핸들 (@handle)</label>
-        <input id="fHandle" type="text" value="@your_account">
+        <input id="fHandle" type="text" value="@today.kitty.kr">
         <p class="hint">본인 계정 핸들로 바꾸세요. 카드 전체에 들어갑니다.</p>
       </div>
       <div class="field">
         <label for="fBrand">상단 브랜드 문구</label>
-        <input id="fBrand" type="text" value="HELLO KITTY 신상">
+        <input id="fBrand" type="text" value="오늘의키티">
       </div>
       <div class="field row">
         <div>
@@ -186,17 +224,40 @@
       <span class="dot" id="fontDot"></span>
       <span id="fontStatus">폰트 준비 중…</span>
       <span class="sp"></span>
-      <a href="index.html">← 허브로</a>
+      <a href="index.html">← 신상 캘린더</a>
+      <span style="color:#3d4250">|</span>
+      <a href="analytics.html">📊 클릭·수익 현황</a>
     </div>
     <div class="canvas-wrap"><canvas id="card" width="1080" height="1350"></canvas></div>
     <div class="stage-foot">
       이미지가 들어간 카드는 <b>직접 촬영한 컷이나 공식 제공 이미지</b>만 사용하세요. 상품 사진은 각 브랜드 저작물입니다.<br>
       일괄 다운로드 시 브라우저가 “여러 파일 다운로드”를 물으면 허용해 주세요. 저장 파일은 <span class="kbd">hellokitty_아이템_01.png</span> 형식입니다.
     </div>
+    <section class="publish" aria-label="발행 문구">
+      <div class="publish-head">
+        <strong>발행 문구</strong>
+        <span class="st" id="pubStage">발매 당일 기준</span>
+        <div class="pub-tabs" id="pubTabs" role="group" aria-label="발행 문구 종류">
+          <button type="button" data-kind="caption" aria-pressed="true">인스타 캡션</button>
+          <button type="button" data-kind="comment" aria-pressed="false">댓글·DM</button>
+          <button type="button" data-kind="blog" aria-pressed="false">블로그 SEO 글</button>
+        </div>
+      </div>
+      <textarea id="pubText" readonly spellcheck="false" aria-label="생성된 발행 문구"></textarea>
+      <div class="pub-foot">
+        <span id="pubCount">–</span>
+        <span class="sp"></span>
+        <button class="mini" id="pubCopy" type="button">복사</button>
+        <button class="mini" id="pubDownload" type="button">.txt 저장</button>
+      </div>
+      <p class="pub-note">카드 문구를 고치면 캡션도 같이 바뀍니다. 블로그 글은 사실만 넣고, 직접 확인하지 않은 후기·수치는 고치지 마세요.</p>
+    </section>
   </main>
 </div>
 <div class="toast" id="toast"></div>
 
+<script src="affiliate-config.js"></script>
+<script src="kitty-track.js"></script>
 <script id="fallback-data" type="application/json">{"title":"헬로키티 신상 허브","updated":"2026-12-12","notice":"가격·재고·행사 기간은 2026-12-12 확인 기준이며, 판매처 사정에 따라 달라질 수 있습니다. 가격이 확인되지 않은 상품은 가격을 비워 두었습니다.","categories":["편의점·마트","카페·푸드","뷰티·리빙","굿즈"],"sale_methods":["현장 판매","선착순","사전 예약","온라인 단독","온·오프라인","상시 판매"],"items":[{"id":"seven-wreath-set","date":"2026-12-09","date_label":"12.09 출시","badge":"신상","category":"편의점·마트","title":"헬로키티 리스인형세트","subtitle":"초록 리스 + 자석으로 떼는 헬로키티 얼굴 인형","store":"세븐일레븐","price":"54,900원","icon":"🎀","link":"https://www.yna.co.kr/view/AKR20261209026900030","link_label":"출시 보도 (연합뉴스)","coupang_keyword":"헬로키티 크리스마스 리스 인형","tags":["크리스마스","홈데코","한정"],"sale_method":"현장 판매","sale_note":"전국 매장, 점포별 입고 수량 한정","channel_type":"offline","dday":{"type":"ongoing","from":"2026-12-09"},"price_table":[{"name":"헬로키티 리스인형세트","released":"12.09","price":"54,900원","channel":"오프라인"},{"name":"헬로키티 트리쿠션세트","released":"12.09","price":"75,900원","channel":"오프라인"},{"name":"헬로키티 산타 봉제인형 키링","released":"12.09","price":"19,900원","channel":"오프라인"},{"name":"헬로키티 눈사람 봉제인형 키링","released":"12.09","price":"19,900원","channel":"오프라인"}],"channels":[{"label":"세븐일레븐 공식 앱 (재고찾기)","url":"https://www.7-eleven.co.kr/"},{"label":"출시 보도 (연합뉴스)","url":"https://www.yna.co.kr/view/AKR20261209026900030"}],"stock_guide":{"app":"세븐일레븐 앱","steps":["세븐일레븐 앱 실행 → 메뉴에서 '재고찾기' 선택","'헬로키티 리스' 검색 → 주변 점포별 재고 표시 확인","표시된 점포에 전화로 남은 수량 확인 후 방문"],"tip":"앱 재고는 실제 입고가 반영되기까지 최대 2일 늦을 수 있어요. 앱에 없어도 매장에 있는 경우가 있습니다."},"specs":[["가격","54,900원"],["출시","2026.12.09"],["판매처","세븐일레븐 전국 매장"],["구성","리스 + 헬로키티 인형(자석 탈부착) + 스낵"],["재고","점포별 입고·재고 상이, 세븐앱 재고찾기"]],"card_slides":[{"type":"cover","layout":"cover","tag":"크리스마스 홈데코","title":"리스에 키티\n얼굴이 붙는다","subtitle":"자석으로 떼었다 붙였다, 54,900원"},{"type":"table","layout":"table","title":"세븐일레븐 키티 굿즈 4종","note":"2026.12.09 출시 · 전국 매장"},{"type":"detail","layout":"detail","title":"실물 포인트 3가지","bullets":["초록 리스 가운데 헬로키티 얼굴 인형이 자석으로 탈부착","인형만 떼어 벽걸이 소품처럼 따로 사용 가능","스낵이 함께 들어 있어 연말 선물·홈파티용"]},{"type":"guide","layout":"guide","title":"헛걸음 줄이는 재고 확인","steps":["세븐일레븐 앱 → 재고찾기","상품명 검색 후 주변 점포 3곳 추리기","방문 전 전화로 남은 수량 확인"]},{"type":"cta","layout":"cta","title":"댓글에 [키티] 남겨주세요","body":"재고 조회 링크와 판매처 바로가기를 DM으로 보내드려요"}],"note":"세븐일레븐이 2026-12-09 공개한 크리스마스 기획 굿즈 4종 중 하나입니다."},{"id":"seven-keyring-set","date":"2026-12-09","date_label":"12.09 출시","badge":"신상","category":"굿즈","title":"헬로키티 산타·눈사람 봉제인형 키링","subtitle":"산타 복장과 눈사람 헬로키티, 2종 각 19,900원","store":"세븐일레븐","price":"각 19,900원","icon":"🎅","link":"https://www.chosun.com/economy/market_trend/2026/12/09/MQ3DANRSGZRWIM3CGZSWEMRVGY/","link_label":"출시 보도 (조선비즈)","coupang_keyword":"헬로키티 봉제인형 키링","tags":["크리스마스","키링","선물"],"sale_method":"현장 판매","sale_note":"전국 매장, 스낵 포함 기획","channel_type":"offline","dday":{"type":"ongoing","from":"2026-12-09"},"price_table":[{"name":"헬로키티 산타 봉제인형키링세트","released":"12.09","price":"19,900원","channel":"오프라인"},{"name":"헬로키티 눈사람 봉제인형키링세트","released":"12.09","price":"19,900원","channel":"오프라인"},{"name":"2종 함께 구매","released":"12.09","price":"39,800원","channel":"오프라인"}],"channels":[{"label":"세븐일레븐 공식 앱 (재고찾기)","url":"https://www.7-eleven.co.kr/"},{"label":"출시 보도 (조선비즈)","url":"https://www.chosun.com/economy/market_trend/2026/12/09/MQ3DANRSGZRWIM3CGZSWEMRVGY/"}],"stock_guide":{"app":"세븐일레븐 앱","steps":["앱 재고찾기에서 '헬로키티 산타' · '헬로키티 눈사람' 각각 검색","2종은 따로 입고되므로 재고도 따로 확인","매장 진열대보다 창고 재고가 남은 경우가 있어 직원에게 문의"],"tip":"키링 2종은 같은 점포에 둘 다 들어오지 않는 경우가 있어요. 한 곳에서 안 보이면 다른 점포도 확인해 보세요."},"specs":[["가격","각 19,900원 (2종 모두 39,800원)"],["출시","2026.12.09"],["판매처","세븐일레븐 전국 매장"],["구성","산타 봉제인형 키링 + 스낵 / 눈사람 봉제인형 키링 + 스낵"],["재고","점포별 입고·재고 상이, 세븐앱 재고찾기"]],"card_slides":[{"type":"cover","layout":"cover","tag":"2만원 이하 선물","title":"산타 키티\n눈사람 키티","subtitle":"각 19,900원, 둘 다 사면 39,800원"},{"type":"table","layout":"table","title":"키링 2종 가격표","note":"2026.12.09 출시 · 전국 매장"},{"type":"detail","layout":"detail","title":"실물 포인트 3가지","bullets":["빨간 산타 복장과 하얀 눈사람 모습 2종","가방·백팩·트리에 다는 연말 한정 디자인","스낵이 함께 들어 있는 기획 구성"]},{"type":"guide","layout":"guide","title":"2종 다 모으는 방법","steps":["앱에서 산타·눈사람을 각각 검색","점포별로 들어온 종류가 달라 두 곳 이상 확인","진열대에 없으면 직원에게 재고 문의"]},{"type":"cta","layout":"cta","title":"댓글에 [키티] 남겨주세요","body":"재고 조회 링크와 판매처 바로가기를 DM으로 보내드려요"}],"note":"세븐일레븐 크리스마스 기획 굿즈 4종 중 키링 2종입니다."},{"id":"seven-diary","date":"2026-11-28","date_label":"11.28 출시 · 2차 12.23","badge":"완판 · 2차","category":"편의점·마트","title":"산리오캐릭터즈 헬로키티 다이어리","subtitle":"A5 192페이지 만년형 + 투명 PET 스티커 1장","store":"세븐일레븐","price":"9,900원","icon":"📔","link":"https://www.yna.co.kr/view/AKR20261209026900030","link_label":"완판·2차 일정 보도 (연합뉴스)","coupang_keyword":"헬로키티 다이어리 2027 만년형","tags":["문구","만년형","가성비"],"sale_method":"선착순","sale_note":"1차 6만 개 완판, 2차 12월 23일","channel_type":"offline","dday":{"type":"upcoming","from":"2026-12-23","label":"2차"},"price_table":[{"name":"헬로키티 다이어리 (1차)","released":"11.28","price":"9,900원","channel":"오프라인"},{"name":"헬로키티 다이어리 2차 물량","released":"12.23","price":"9,900원","channel":"오프라인"},{"name":"구성","released":"-","price":"스티커 1장 포함","channel":"-"}],"channels":[{"label":"세븐일레븐 공식 앱 (재고찾기)","url":"https://www.7-eleven.co.kr/"},{"label":"완판·2차 일정 보도 (연합뉴스)","url":"https://www.yna.co.kr/view/AKR20261209026900030"}],"stock_guide":{"app":"세븐일레븐 앱","steps":["2차 물량은 2026-12-23 입고 예정, 당일 앱 재고찾기부터 확인","'헬로키티 다이어리' 검색 후 주변 점포 재고 표시 확인","입고 당일 오전에 매장 전화로 수량 확인"],"tip":"1차는 일주일 만에 6만 개가 완판됐어요. 2차도 같은 물량 규모로 공지되지 않아 당일 오전이 승부처입니다."},"specs":[["가격","9,900원"],["출시","2026.11.28 (1차) / 2026.12.23 (2차 물량)"],["규격","A5 148×210mm · 96매 192페이지"],["구성","먼슬리 26P · 위클리 126P · 노트 38P + 투명 스티커 1장"],["재고","1차 6만 개 완판, 2차는 12월 23일"]],"card_slides":[{"type":"cover","layout":"cover","tag":"완판 · 2차 대기","title":"9,900원\n키티 다이어리","subtitle":"6만 개 완판, 2차는 12월 23일"},{"type":"table","layout":"table","title":"다이어리 가격·일정","note":"2026.11.28 1차 · 12.23 2차"},{"type":"detail","layout":"detail","title":"실물 포인트 3가지","bullets":["날짜를 직접 쓰는 만년형이라 2027년에도 그대로","먼슬리 26P + 위클리 126P + 노트 38P 구성","투명 PET 스티커 1장 포함, 다꾸 용품 따로 필요 없음"]},{"type":"guide","layout":"guide","title":"2차 물량 잡는 순서","steps":["12월 23일 아침 앱 재고찾기 오픈","주변 점포 3곳 재고 비교","전화 확인 후 바로 방문"]},{"type":"cta","layout":"cta","title":"댓글에 [키티] 남겨주세요","body":"2차 일정과 재고 조회 링크를 DM으로 보내드려요"}],"note":"가격 9,900원은 세븐일레븐 상품 안내 기준입니다. 2차 물량은 1차와 같은 만년형 구성·같은 가격으로 2026-12-23 출시 예정입니다."},{"id":"seven-tiramisu","date":"2026-12-09","date_label":"12.09 현장 판매","badge":"현장판매","category":"카페·푸드","title":"헬로키티 하트 티라미수 2종","subtitle":"오리지널·딸기우유, 하트 숟가락으로 깨 먹는 케이크","store":"세븐일레븐","price":"각 16,500원","icon":"🍰","link":"https://www.yna.co.kr/view/AKR20261209026900030","link_label":"현장 판매 보도 (연합뉴스)","coupang_keyword":"헬로키티 하트 티라미수","tags":["케이크","크리스마스","디저트"],"sale_method":"현장 판매","sale_note":"사전예약은 12.07 종료, 12.09부터 매장 판매","channel_type":"offline","dday":{"type":"ongoing","from":"2026-12-09"},"price_table":[{"name":"헬로키티 하트 티라미수 오리지널","released":"12.09","price":"16,500원","channel":"오프라인"},{"name":"헬로키티 하트 티라미수 딸기우유","released":"12.09","price":"16,500원","channel":"오프라인"},{"name":"사전예약가 (종료)","released":"11.23~12.07","price":"14,900원","channel":"세븐앱"}],"channels":[{"label":"세븐일레븐 공식 앱","url":"https://www.7-eleven.co.kr/"},{"label":"현장 판매 보도 (연합뉴스)","url":"https://www.yna.co.kr/view/AKR20261209026900030"}],"stock_guide":{"app":"세븐일레븐 앱","steps":["앱 재고찾기에서 '헬로키티 하트 티라미수' 검색","냉장 디저트라 점포별 입고일이 다름","방문 전 전화로 오늘 입고 여부 확인"],"tip":"사전예약 2만 개가 완판된 상품이라 매장 물량도 빨리 빠집니다. 입고 요일을 물어보면 헛걸음이 줄어요."},"specs":[["가격","각 16,500원 (사전예약가 14,900원은 종료)"],["현장 판매","2026.12.09부터 전국 점포"],["판매처","세븐일레븐 매장"],["구성","오리지널·딸기우유 2종, 하트 숟가락 포함"],["재고","점포별 순차 입고, 물량 소진 시 종료"]],"card_slides":[{"type":"cover","layout":"cover","tag":"크리스마스 디저트","title":"하트 티라미수\n키티 에디션","subtitle":"하트 숟가락으로 톡 깨 먹는 재미"},{"type":"table","layout":"table","title":"티라미수 2종 가격","note":"2026.12.09부터 매장 판매"},{"type":"detail","layout":"detail","title":"실물 포인트 3가지","bullets":["오리지널(빨강)·딸기우유(분홍) 2종","사전예약 2만 개 조기 완판, 보냉백은 예약자 한정","1~2인용 소용량, 홈파티 메인 케이크로는 작음"]},{"type":"guide","layout":"guide","title":"오늘 입고 확인 순서","steps":["앱에서 '하트 티라미수' 재고 검색","냉장 진열대 대신 계산대 옆 확인","입고 요일을 직원에게 문의"]},{"type":"cta","layout":"cta","title":"댓글에 [키티] 남겨주세요","body":"재고 조회 링크와 판매처 바로가기를 DM으로 보내드려요"}],"note":"사전예약(2026-11-23~12-07)은 종료됐고, 2026-12-09부터 정가 16,500원에 매장 판매 중입니다."},{"id":"sb-dante-tumbler","date":"2026-12-02","date_label":"12.02 2차 MD","badge":"품절주의","category":"카페·푸드","title":"스위트 헬로키티 단테 텀블러 591ml","subtitle":"초록 리본 2차 MD, 눈 내리는 겨울 일러스트와 참 장식","store":"스타벅스","price":"53,000원","icon":"🥤","link":"https://www.shinsegaegroupnewsroom.com/starbucks-x-hello-kitty-christmas-promotion/","link_label":"협업 공식 발표 (신세계그룹 뉴스룸)","coupang_keyword":"헬로키티 텀블러","tags":["텀블러","크리스마스","한정"],"sale_method":"선착순","sale_note":"온·오프라인 동시, 같은 품목 1인 1개","channel_type":"both","dday":{"type":"until","from":"2026-11-19","to":"2026-12-31"},"price_table":[{"name":"SS 스위트 헬로키티 단테 텀블러 591ml","released":"12.02","price":"53,000원","channel":"온·오프라인"},{"name":"SS 스위트 헬로키티 조이 콜드컵 710ml","released":"12.02","price":"52,000원","channel":"온·오프라인"},{"name":"스위트 헬로키티 세라믹 머그 355ml","released":"12.02","price":"30,000원","channel":"온·오프라인"},{"name":"스위트 그린리본 헬로키티 인형","released":"12.02","price":"47,000원","channel":"온·오프라인"},{"name":"스위트 헬로키티 토트백","released":"12.02","price":"49,000원","channel":"온·오프라인"},{"name":"스위트 헬로키티 미니 오너먼트 세트 3P","released":"12.02","price":"42,000원","channel":"온·오프라인"}],"channels":[{"label":"스타벅스 코리아 (앱·온라인 스토어)","url":"https://www.starbucks.co.kr/"},{"label":"협업 공식 발표 (신세계그룹 뉴스룸)","url":"https://www.shinsegaegroupnewsroom.com/starbucks-x-hello-kitty-christmas-promotion/"}],"stock_guide":{"app":"스타벅스 앱","steps":["앱 → 온라인 스토어 → 텀블러 카테고리에서 품목 검색","매장은 공지의 'MD 미판매 매장' 목록 먼저 확인","매장별 재고는 공개되지 않아 오픈 시간에 맞춰 방문"],"tip":"출시 당일 오전 7시 8분에 단테 텀블러·조이 콜드컵·토트백이 품절 표시가 났어요. 재입고는 12월 11일 10시 추가 판매처럼 공지로만 안내됩니다."},"specs":[["가격","53,000원"],["출시","2026.12.02 (2차 MD 12종)"],["기간","2026.11.19~12.31 프로모션"],["판매처","스타벅스 앱 온라인 스토어·전국 매장·카카오 선물하기 등 8개 채널"],["구매 제한","같은 품목 1인 1개 (매장 1회·온라인 ID당)"]],"card_slides":[{"type":"cover","layout":"cover","tag":"스타벅스 2차 MD","title":"그린 리본\n키티 텀블러","subtitle":"591ml · 53,000원, 온라인은 당일 품절"},{"type":"table","layout":"table","title":"2차 MD 가격표","note":"2026.12.02 출시 · 11.19~12.31"},{"type":"detail","layout":"detail","title":"실물 포인트 3가지","bullets":["1차 빨간 리본과 다른 초록 리본 콘셉트","눈 내리는 겨울 풍경 일러스트 + 참 장식","온라인 구매분은 매장 교환·환불 불가"]},{"type":"guide","layout":"guide","title":"매장 재고 확인 순서","steps":["공지에서 MD 미판매 매장 목록 확인","스타벅스 앱 온라인 스토어 재고 먼저 확인","오픈 시간에 맞춰 매장 방문"]},{"type":"cta","layout":"cta","title":"댓글에 [키티] 남겨주세요","body":"재입고 소식과 판매 채널 링크를 DM으로 보내드려요"}],"note":"스타벅스 코리아 2차 MD 공지 기준 가격입니다. 12월 11일 오전 10시에 1·2차 MD 중 12종 추가 판매가 진행됐고, 스노우볼 데미 머그는 12월 중 출시 예정입니다."},{"id":"oy-esnature-toner","date":"2026-10-01","date_label":"10.01~12.31 기획전","badge":"기획전","category":"뷰티·리빙","title":"에스네이처 아쿠아 오아시스 토너 300ml 기획","subtitle":"산리오/헬로키티 기획, 크림 30ml + 말랑스티커 증정","store":"올리브영","price":"18,900원","icon":"🧴","link":"https://www.oliveyoung.co.kr/store/planshop/getPlanShopDetail.do?dispCatNo=500000100019529","link_label":"올리브영 기획전 (공식)","coupang_keyword":"에스네이처 아쿠아 오아시스 토너","tags":["스킨케어","콜라보","기획세트"],"sale_method":"온·오프라인","sale_note":"기획전 12.31까지, 매장·온라인 재고 상이","channel_type":"both","dday":{"type":"until","from":"2026-10-01","to":"2026-12-31"},"price_table":[{"name":"아쿠아 오아시스 토너 300ml 기획 (+크림 30ml·스티커)","released":"10.01","price":"18,900원 (정가 25,000원)","channel":"온·오프라인"},{"name":"아쿠아 오아시스 수분 젤크림 90ml 기획 (+러기지택)","released":"10.01","price":"22,900원 (정가 34,000원)","channel":"온·오프라인"}],"channels":[{"label":"올리브영 기획전 페이지","url":"https://www.oliveyoung.co.kr/store/planshop/getPlanShopDetail.do?dispCatNo=500000100019529"},{"label":"올리브영 공식 사이트","url":"https://www.oliveyoung.co.kr/store/main/main.do"}],"stock_guide":{"app":"올리브영 앱","steps":["올리브영 앱에서 상품명 검색","상품 페이지의 '매장 재고'에서 가까운 매장 확인","'오늘드림' 가능 매장이면 당일 수령 가능"],"tip":"기획전은 12월 31일까지예요. 기획 구성이 품절되면 단품만 남는 경우가 있어 구성품을 꼭 확인하세요."},"specs":[["판매가","18,900원 (정가 25,000원)"],["기간","2026.10.01~12.31 기획전"],["판매처","올리브영 온·오프라인"],["구성","토너 300ml + 크림 30ml + 말랑스티커"],["재고","매장·온라인 재고 상이, 일부 품목 일시품절"]],"card_slides":[{"type":"cover","layout":"cover","tag":"올리브영 기획전","title":"키티 토너\n18,900원","subtitle":"토너 300ml + 크림 30ml + 말랑스티커"},{"type":"table","layout":"table","title":"기획 2종 가격표","note":"2026.10.01~12.31"},{"type":"detail","layout":"detail","title":"실물 포인트 3가지","bullets":["올리브영 단독 산리오 콜라보 기획전 상품","정가 25,000원에서 18,900원으로 내려온 구성","같은 라인 젤크림 기획은 22,900원(정가 34,000원)"]},{"type":"guide","layout":"guide","title":"매장 재고 확인 순서","steps":["올리브영 앱에서 상품 검색","상품 페이지 '매장 재고' 확인","'오늘드림' 매장이면 당일 수령"]},{"type":"cta","layout":"cta","title":"댓글에 [키티] 남겨주세요","body":"기획전 링크와 재고 확인 방법을 DM으로 보내드려요"}],"note":"2026-12-12 올리브영 기획전 페이지에 표시된 가격 기준입니다."},{"id":"daiso-pocket-keyholder","date":"2026-12-12","date_label":"상시 판매 · 12.12 확인","badge":"1,500원","category":"굿즈","title":"산리오 헬로키티 포켓 키홀더 3종","subtitle":"카드 한 장 들어가는 뒤 포켓 + 볼체인, 1,500원","store":"다이소","price":"1,500원","icon":"🗝️","link":"https://www.daisomall.co.kr/pd/pdr/SCR_PDR_0001?pdNo=363033049","link_label":"다이소몰 상품 (공식)","coupang_keyword":"헬로키티 키홀더 카드 포켓","tags":["가성비","키홀더","상시"],"sale_method":"상시 판매","sale_note":"출시일 공지 없음, 매장 상시 진열","channel_type":"offline","dday":{"type":"always"},"price_table":[{"name":"포켓 키홀더 핑크 (품번 363033050)","released":"상시","price":"1,500원","channel":"오프라인"},{"name":"포켓 키홀더 블랙 (품번 363033049)","released":"상시","price":"1,500원","channel":"오프라인"},{"name":"포켓 키홀더 레드 (품번 363033048)","released":"상시","price":"1,500원","channel":"오프라인"}],"channels":[{"label":"다이소몰 상품 페이지","url":"https://www.daisomall.co.kr/pd/pdr/SCR_PDR_0001?pdNo=363033049"}],"stock_guide":{"app":"다이소몰","steps":["다이소몰에서 품번(363033049 등)으로 검색","가까운 매장에 재고 문의 (매장별 입고 상이)","온라인 구매 시 배송비 확인"],"tip":"1,500원 상품이라 온라인 주문은 배송비가 더 클 수 있어요. 매장 방문이 낫습니다."},"specs":[["가격","1,500원 (개당)"],["품번","363033050 핑크 · 363033049 블랙 · 363033048 레드"],["판매처","다이소 매장·다이소몰"],["크기","약 8.6 × 5.4cm"],["재고","매장별 입고 상이"]],"card_slides":[{"type":"cover","layout":"cover","tag":"1,500원 가성비","title":"1,500원\n키티 키홀더","subtitle":"카드가 들어가는 뒤 포켓, 3가지 색"},{"type":"table","layout":"table","title":"색상·품번 정리","note":"상시 판매 · 2026.12.12 확인"},{"type":"detail","layout":"detail","title":"실물 포인트 3가지","bullets":["헬로키티를 뒤집으면 카드 수납 포켓이 나옴","가방·파우치에 볼체인으로 연결","핑크·블랙·레드 3색, 품번이 각각 다름"]},{"type":"guide","layout":"guide","title":"매장에서 찾는 방법","steps":["다이소몰에서 품번으로 검색","매장 문의 전 품번 메모","온라인은 배송비가 상품값보다 클 수 있음"]},{"type":"cta","layout":"cta","title":"댓글에 [키티] 남겨주세요","body":"품번과 다이소몰 링크를 DM으로 보내드려요"}],"note":"출시일이 따로 공지되지 않은 상시 판매 상품이라, 날짜는 마지막 확인일(2026-12-12)로 표기했습니다."},{"id":"cu-star-jelly","date":"2026-10-29","date_label":"10.29 출시 · 2+1 ~12.31","badge":"2+1","category":"편의점·마트","title":"서주 산리오별빛젤리","subtitle":"야광 띠부씰 20종 + 시크릿 5종, 2+1 행사 중","store":"CU","price":"2,500원","icon":"🍬","link":"https://cu.bgfretail.com/product/view.do?category=product&gdIdx=28355","link_label":"CU 상품 (공식)","coupang_keyword":"산리오 별빛젤리 띠부씰","tags":["젤리","띠부씰","2+1"],"sale_method":"상시 판매","sale_note":"2+1 행사 12.01~12.31, 편의점 4사 동시","channel_type":"offline","dday":{"type":"until","from":"2026-10-29","to":"2026-12-31","label":"행사 종료"},"price_table":[{"name":"서주 산리오별빛젤리","released":"10.29","price":"2,500원","channel":"오프라인"},{"name":"2+1 적용 시","released":"12.01~12.31","price":"개당 1,670원","channel":"오프라인"}],"channels":[{"label":"CU 상품 페이지","url":"https://cu.bgfretail.com/product/view.do?category=product&gdIdx=28355"},{"label":"CU 공식 사이트","url":"https://cu.bgfretail.com/"}],"stock_guide":{"app":"포켓CU","steps":["포켓CU 앱에서 '산리오별빛젤리' 검색","상품 페이지에서 행사·매장 재고 확인","GS25는 우리동네GS, 세븐일레븐은 세븐일레븐 앱에서도 확인"],"tip":"편의점 4사가 같은 2+1 행사를 해요. 띠부씰 랜덤이라 같은 상품을 여러 개 사는 게 유리합니다."},"specs":[["가격","2,500원 (2+1 시 개당 1,670원)"],["출시","2026.10.29"],["행사","2+1 · 2026.12.01~12.31"],["판매처","CU (이마트24·GS25·세븐일레븐도 2+1 행사)"],["구성","별·달 모양 젤리 + 산리오 야광 띠부씰 20종 + 시크릿 5종"]],"card_slides":[{"type":"cover","layout":"cover","tag":"편의점 2+1","title":"산리오\n별빛젤리","subtitle":"띠부씰 20종 + 시크릿 5종, 지금 2+1"},{"type":"table","layout":"table","title":"가격·행사 정리","note":"2026.12.01~12.31 2+1"},{"type":"detail","layout":"detail","title":"실물 포인트 3가지","bullets":["별·달 모양 말랑쫀득 젤리","야광 띠부씰 20종, 시크릿 5종이 숨어 있음","2+1이라 개당 1,670원꼴"]},{"type":"guide","layout":"guide","title":"띠부씰 모으는 순서","steps":["포켓CU에서 행사·재고 확인","2+1이라 3개씩 구매","GS25는 우리동네GS에서 동일 행사 확인"]},{"type":"cta","layout":"cta","title":"댓글에 [키티] 남겨주세요","body":"행사 링크와 재고 확인 방법을 DM으로 보내드려요"}],"note":"가격·행사 정보는 2026-12-09 CU 공식 확인 기준입니다. 매장마다 행사 적용이 다를 수 있습니다."}]}</script>
 
 <script>
@@ -236,8 +297,18 @@
     reset: document.getElementById("resetSlides"),
     fontDot: document.getElementById("fontDot"),
     fontStatus: document.getElementById("fontStatus"),
-    toast: document.getElementById("toast")
+    toast: document.getElementById("toast"),
+    stageTabs: document.getElementById("stageTabs"),
+    stageHint: document.getElementById("stageHint"),
+    pubText: document.getElementById("pubText"),
+    pubCount: document.getElementById("pubCount"),
+    pubStage: document.getElementById("pubStage"),
+    pubTabs: document.getElementById("pubTabs"),
+    pubCopy: document.getElementById("pubCopy"),
+    pubDownload: document.getElementById("pubDownload")
   };
+
+  var CFG = window.KITTY_CONFIG || {};
 
   var FALLBACK = {};
   try { FALLBACK = JSON.parse(document.getElementById("fallback-data").textContent || "{}"); } catch (e) { FALLBACK = {}; }
@@ -245,8 +316,9 @@
   var state = {
     items: [], byId: {}, item: null,
     slides: [], index: 0,
-    theme: "dark", accent: "#ff4d8d", handle: "@your_account",
-    brand: "HELLO KITTY 신상", hub: "", ddayText: "", pageStart: 1, showPage: true
+    theme: "dark", accent: "#ff4d8d", handle: "@today.kitty.kr",
+    brand: "오늘의키티", hub: "", ddayText: "", pageStart: 1, showPage: true,
+    stage: "launch", pubKind: "caption"
   };
 
   var imgCache = {};
@@ -721,6 +793,7 @@
     else drawCover(s, p);
     drawFooter(p);
     applyLayoutUI();
+    renderPublish();
   }
 
   /* ---------- 슬라이드 모델 ---------- */
@@ -772,6 +845,324 @@
     if (!s.tip && s.layout === "guide" && it.stock_guide) s.tip = it.stock_guide.tip || "";
     if (!s.body && s.layout === "cta") s.body = "재고 조회 링크와 판매처 바로가기를 DM으로 보내드려요";
     return s;
+  }
+
+  /* ============================================================
+     발매 3단계 (pre / launch / post)
+     ============================================================ */
+  var STAGE_NAME = { pre: "발매 전", launch: "발매 당일", post: "발매 후" };
+  var STAGE_HINT = {
+    pre: "D-N 단계 · 기대감 카드와 출시 당일 준비 순서로 문구가 바뀝니다.",
+    launch: "D-Day 단계 · 판매처·가격 총정리(data.json 기본 문구)를 그대로 씁니다.",
+    post: "D+N 단계 · 실물에서 확인할 점 + 지금 사는 법. 후기 문구는 실제로 확인한 내용만 채우세요."
+  };
+
+  function stageDefault(it) {
+    var d = (it && it.dday) || {};
+    var t = todayLocal();
+    var from = parseD(d.from), to = parseD(d.to);
+    if (from && diffDays(from, t) > 0) return "pre";
+    if (to && diffDays(to, t) < 0) return "post";
+    return "launch";
+  }
+
+  function specsLines(it, n) {
+    return (it.specs || []).slice(0, n || 4).map(function (r) { return r[0] + " " + r[1]; });
+  }
+
+  function preSlides(it) {
+    var dd = ddayInfo(it);
+    var sg = it.stock_guide || {};
+    return [
+      { layout: "cover", type: "cover", tag: "발매 전 · " + (it.category || "신상"),
+        title: it.title || "",
+        subtitle: [it.price || "가격 미확인", it.store || "판매처 확인", it.date_label || ""].filter(Boolean).join(" · ") },
+      { layout: "table", type: "table", title: "출시 전에 정리한 가격표",
+        note: [it.date_label, it.store].filter(Boolean).join(" · ") },
+      { layout: "detail", type: "detail", title: "발매 전 체크 포인트", bullets: specsLines(it, 4) },
+      { layout: "guide", type: "guide", title: "출시 당일 준비 순서", app: sg.app || "",
+        steps: (sg.steps || []).slice(0, 4), tip: sg.tip || "" },
+      { layout: "cta", type: "cta", title: "출시 알림 받으시겠어요?",
+        body: (dd ? dd + " · " : "") + "댓글에 [키티] 남겨주시면 출시 당일 판매처·재고 링크를 DM으로 보내드려요" }
+    ].map(function (s) { return fillSlide(s, it); });
+  }
+
+  function postSlides(it) {
+    var dd = ddayInfo(it);
+    var sg = it.stock_guide || {};
+    return [
+      { layout: "cover", type: "cover", tag: "발매 후 · 실물 정리",
+        title: it.title || "",
+        subtitle: [it.price || "가격 미확인", it.store || "", dd].filter(Boolean).join(" · ") },
+      { layout: "table", type: "table", title: "실물 보고 다시 본 가격표",
+        note: [it.date_label, it.store].filter(Boolean).join(" · ") },
+      { layout: "detail", type: "detail", title: "실물에서 확인할 점", bullets: specsLines(it, 4) },
+      { layout: "guide", type: "guide", title: "지금 살 수 있는 곳", app: sg.app || "",
+        steps: (sg.steps || []).slice(0, 4), tip: sg.tip || "" },
+      { layout: "cta", type: "cta", title: "지금 재고, 확인해 드릴까요?",
+        body: "댓글에 [키티] 남겨주시면 재고 확인 링크와 판매처를 DM으로 보내드려요" }
+    ].map(function (s) { return fillSlide(s, it); });
+  }
+
+  function stageSlides(it, stage) {
+    if (!it) return [];
+    if (stage === "pre") return preSlides(it);
+    if (stage === "post") return postSlides(it);
+    return buildSlides(it);
+  }
+
+  /* ============================================================
+     발행 문구 — 인스타 캡션 / 댓글·DM / 블로그 SEO 글
+     (data.json에 있는 사실만으로 문장을 조립합니다)
+     ============================================================ */
+  function disclosureText() {
+    var aff = CFG.affiliate || {};
+    var names = [];
+    Object.keys(aff).forEach(function (k) {
+      var a = aff[k];
+      if (a && a.enabled !== false && a.label) names.push(a.label);
+    });
+    if (!names.length) return "이 게시물은 제휴 마케팅 활동의 일환으로 일정액의 수수료를 받을 수 있습니다.";
+    return "이 게시물은 " + names.join("·") + " 활동의 일환으로 일정액의 수수료를 받을 수 있습니다.";
+  }
+  function hubUrl() {
+    return state.hub || (CFG.site && CFG.site.hub) || "fearofdata.github.io/live-pick/kitty/";
+  }
+  function hashtags(it, stage) {
+    var out = ["#오늘의키티", "#헬로키티", "#산리오", "#키티굿즈"];
+    out.push({ pre: "#출시예정", launch: "#신상", post: "#실물후기" }[stage] || "#신상");
+    if (it.store) out.push("#" + String(it.store).replace(/\s+/g, ""));
+    (it.tags || []).forEach(function (t) { out.push("#" + String(t).replace(/\s+/g, "")); });
+    var seen = {}, res = [];
+    out.forEach(function (h) { if (!seen[h]) { seen[h] = 1; res.push(h); } });
+    return res.join(" ");
+  }
+  function coverLine(it) {
+    var c = state.slides[0] || {};
+    return { title: c.title || it.title || "", subtitle: c.subtitle || it.subtitle || "" };
+  }
+  function priceRows(it, n) {
+    return (it.price_table || []).slice(0, n || 4).map(function (r) {
+      return "- " + (r.name || "") + " · " + (r.price || "가격 미확인") + (r.released ? " (" + r.released + ")" : "");
+    });
+  }
+
+  function buildCaption(it, stage) {
+    var dd = ddayInfo(it);
+    var cov = coverLine(it);
+    var sg = it.stock_guide || {};
+    var L = [];
+
+    if (stage === "pre") {
+      L.push(cov.title);
+      if (cov.subtitle) L.push(cov.subtitle);
+      L.push("");
+      L.push("출시 " + (it.date_label || it.date || "예정") + (dd ? " (" + dd + ")" : ""));
+      L.push("가격 " + (it.price || "미확인") + " · " + (it.store || "판매처 확인"));
+      specsLines(it, 3).forEach(function (x) { L.push("- " + x); });
+      L.push("");
+      L.push("나오기 전에 미리 정리해 뒀어요. 저장해 두고 출시일에 꺼내 보세요.");
+      L.push("댓글에 [키티] 남겨주시면 출시 당일 판매처·재고 링크를 DM으로 보내드려요.");
+    } else if (stage === "post") {
+      L.push(cov.title + " 실물 정리");
+      if (cov.subtitle) L.push(cov.subtitle);
+      L.push("");
+      L.push("지금 상태 " + (dd || "판매 중") + (it.store ? " · " + it.store : ""));
+      L.push("가격 " + (it.price || "미확인"));
+      specsLines(it, 3).forEach(function (x) { L.push("- " + x); });
+      if (sg.tip) { L.push(""); L.push("tip. " + sg.tip); }
+      L.push("");
+      L.push("지금 재고와 판매처는 댓글에 [키티] 남겨주시면 DM으로 확인해 드려요.");
+    } else {
+      L.push(cov.title);
+      if (cov.subtitle) L.push(cov.subtitle);
+      L.push("");
+      L.push("판매처 " + (it.store || "확인") + " · " + (it.sale_method || "판매 방식 확인"));
+      L.push("가격 " + (it.price || "미확인"));
+      var rows = priceRows(it, 3);
+      if (rows.length) { L.push(""); L.push("[품목별 가격]"); rows.forEach(function (x) { L.push(x); }); }
+      if (it.sale_note) { L.push(""); L.push("- " + it.sale_note); }
+      if (sg.steps && sg.steps.length) {
+        L.push(""); L.push("[재고 확인]");
+        sg.steps.slice(0, 3).forEach(function (s, i) { L.push((i + 1) + ") " + s); });
+      }
+      L.push("");
+      L.push("댓글에 [키티] 남기면 " + (it.store || "판매처") + " 재고 확인 링크를 DM으로 보내드려요.");
+    }
+
+    L.push("");
+    L.push(disclosureText());
+    L.push("");
+    L.push(hashtags(it, stage));
+    return L.join("\n");
+  }
+
+  function buildComment(it) {
+    var sg = it.stock_guide || {};
+    var L = [];
+    L.push("[키티] 남겨주시면 이렇게 보내드려요");
+    L.push("1) " + (it.store || "판매처") + " 재고 확인 방법(앱 경로)");
+    L.push("2) 판매처 바로가기 링크");
+    L.push("3) 가격·구성 요약");
+    L.push("");
+    L.push("※ 댓글 순서대로 답장드려요. 알림을 켜두시면 빨라요.");
+    L.push("");
+    L.push("--- DM 자동 답장 문구 ---");
+    L.push("안녕하세요! 요청하신 " + (it.title || "") + " 정보 보내드려요.");
+    L.push("· 가격: " + (it.price || "미확인"));
+    L.push("· 판매처: " + (it.store || "확인 필요"));
+    if (sg.app) L.push("· 재고 확인: " + sg.app);
+    if (sg.steps && sg.steps[0]) L.push("  " + sg.steps[0]);
+    L.push("· 오늘의 신상 전체: " + hubUrl());
+    L.push("");
+    L.push(disclosureText());
+    return L.join("\n");
+  }
+
+  function buildBlog(it, stage) {
+    var dd = ddayInfo(it);
+    var sg = it.stock_guide || {};
+    var store = it.store || "판매처";
+    var chs = (it.channels || []).slice(0, 4);
+    var title = stage === "pre"
+      ? "[출시 예정] " + (it.title || "") + " 가격·판매처·재고 확인 방법 정리"
+      : stage === "post"
+        ? (it.title || "") + " 실물 정리 · 지금 살 수 있는 곳과 가격"
+        : (it.title || "") + " 가격·판매처·재고 확인 방법 총정리";
+    var L = [];
+
+    L.push(title);
+    L.push("");
+    L.push("헬로키티·산리오 신상을 매일 정리하는 오늘의키티입니다. " + (it.date_label || it.date || "") + " 확인 기준으로 정리했습니다.");
+    L.push("");
+    L.push("1. 한눈에 보는 정보");
+    L.push("- 상품: " + (it.title || "") + (it.subtitle ? " (" + it.subtitle + ")" : ""));
+    L.push("- 판매처: " + store + " · " + channelText(it));
+    L.push("- 가격: " + (it.price || "가격 미확인"));
+    L.push("- 출시·기간: " + (it.date_label || it.date || "확인 필요"));
+    if (it.sale_method) L.push("- 판매 방식: " + it.sale_method);
+    if (dd) L.push("- 현재 상태: " + dd);
+    if (sg.app) L.push("- 재고 확인: " + sg.app);
+    L.push("");
+
+    L.push(stage === "pre" ? "2. 출시 전에 미리 알아둘 점" : stage === "post" ? "2. 실물에서 확인할 점" : "2. 품목별 가격과 구성");
+    priceRows(it, 6).forEach(function (x) { L.push(x); });
+    (it.specs || []).slice(0, 4).forEach(function (r) { L.push("- " + r[0] + ": " + r[1]); });
+    L.push("");
+
+    L.push("3. 어디서 살 수 있나");
+    if (chs.length) chs.forEach(function (c) { L.push("- " + c.label + ": " + c.url); });
+    else L.push("- " + store + " 매장·공식 앱에서 확인");
+    L.push("- 오늘의 신상 전체 목록: " + hubUrl());
+    L.push("");
+
+    L.push("4. 재고 확인 방법 (헛걸음 줄이기)");
+    if (sg.steps && sg.steps.length) {
+      sg.steps.slice(0, 4).forEach(function (s, i) { L.push((i + 1) + ") " + s); });
+    } else {
+      L.push("1) 판매처 공식 앱에서 상품명 검색");
+      L.push("2) 매장 재고 표시 확인 후 방문");
+    }
+    if (sg.tip) { L.push(""); L.push("tip. " + sg.tip); }
+    L.push("");
+
+    L.push("5. 자주 묻는 질문");
+    L.push("Q. " + (it.title || "") + " 가격은 얼마인가요?");
+    L.push("A. " + (it.price || "가격이 확인되지 않았습니다") + "입니다. 확인 시점 기준이며, 쿠폰·카드 할인에 따라 실제 결제가는 달라질 수 있습니다.");
+    L.push("");
+    L.push("Q. 온라인에서도 살 수 있나요?");
+    L.push("A. " + (it.channel_type === "both"
+      ? "온라인과 매장에서 모두 판매합니다. " + store + " 공식 앱·온라인 스토어에서 확인하세요."
+      : it.channel_type === "online"
+        ? "온라인에서 판매합니다."
+        : "매장 판매 상품입니다. 매장별 입고·재고가 다르니 방문 전에 확인하세요."));
+    L.push("");
+    L.push("Q. 재입고나 추가 판매 일정이 있나요?");
+    L.push("A. " + ((it.dday && it.dday.type === "upcoming" && it.dday.from)
+      ? (it.dday.label || "추가 판매") + " 일정은 " + it.dday.from + "로 안내되어 있습니다."
+      : "확인 시점 기준으로는 판매처 공지 외에 별도 일정이 없습니다.") + " 재입고는 각 판매처 공지로만 안내되니 위 링크를 확인하세요.");
+    L.push("");
+
+    L.push("6. 참고한 자료");
+    if (it.link) L.push("- " + (it.link_label || "원문") + ": " + it.link);
+    chs.forEach(function (c) { L.push("- " + c.label + ": " + c.url); });
+    L.push("");
+    L.push("※ " + disclosureText());
+    L.push("※ 가격·재고·행사 기간은 " + ((CFG.updated || "") ? CFG.updated + " " : "") + "확인 기준이며, 판매처 사정에 따라 달라질 수 있습니다.");
+    L.push("※ 산리오·각 브랜드와 공식 제휴 관계가 아닙니다.");
+    return L.join("\n");
+  }
+
+  function currentPublishText() {
+    var it = state.item;
+    if (!it) return "";
+    if (state.pubKind === "blog") return buildBlog(it, state.stage);
+    if (state.pubKind === "comment") return buildComment(it, state.stage);
+    return buildCaption(it, state.stage);
+  }
+  function renderPublish() {
+    if (!el || !el.pubText) return;
+    var txt = currentPublishText();
+    var keepTop = el.pubText.scrollTop;
+    el.pubText.value = txt;
+    el.pubText.scrollTop = keepTop;
+    if (el.pubCount) el.pubCount.textContent = txt ? (txt.replace(/\s/g, "").length + "자(공백 제외) · " + txt.length + "자") : "–";
+    if (el.pubStage) el.pubStage.textContent = STAGE_NAME[state.stage] + " 기준";
+    if (el.pubTabs) {
+      Array.prototype.forEach.call(el.pubTabs.children, function (b) {
+        b.setAttribute("aria-pressed", b.getAttribute("data-kind") === state.pubKind ? "true" : "false");
+      });
+    }
+  }
+  function copyPublish() {
+    var txt = currentPublishText();
+    if (!txt) { toast("문구가 비어 있습니다"); return; }
+    function done() { toast("복사했습니다 · 바로 붙여넣으세요"); }
+    function fallback() {
+      el.pubText.focus();
+      el.pubText.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      toast(ok ? "복사했습니다" : "복사가 막혔어요. 직접 선택해 복사해 주세요.");
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, fallback);
+    else fallback();
+  }
+  function downloadPublish() {
+    var txt = currentPublishText();
+    if (!txt) return;
+    var it = state.item || {};
+    var id = (it.id || "item").replace(/[^a-zA-Z0-9\-_]/g, "");
+    var name = "todaykitty_" + id + "_" + state.stage + "_" + state.pubKind + ".txt";
+    var blob = new Blob([txt], { type: "text/plain;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+    toast(name + " 저장");
+  }
+
+  function applyStageUI() {
+    if (el.stageTabs) {
+      Array.prototype.forEach.call(el.stageTabs.children, function (b) {
+        b.setAttribute("aria-pressed", b.getAttribute("data-stage") === state.stage ? "true" : "false");
+      });
+    }
+    if (el.stageHint) el.stageHint.textContent = (STAGE_HINT[state.stage] || "") + " 단계를 바꾸면 직접 고친 카드 문구는 기본값으로 되돌아갑니다.";
+  }
+
+  function applyStage(stage, silent) {
+    if (!STAGE_NAME[stage] || stage === state.stage) return;
+    state.stage = stage;
+    applyStageUI();
+    if (state.item) {
+      state.slides = stageSlides(state.item, stage);
+      state.index = Math.min(state.index, state.slides.length - 1);
+      renderTabs(); renderFields(); draw();
+    }
+    renderPublish();
+    if (!silent) toast(STAGE_NAME[stage] + " 단계 문구로 바꿨습니다");
   }
 
   /* ---------- UI ---------- */
@@ -902,15 +1293,16 @@
   }
 
   /* ---------- 동작 ---------- */
-  function loadItem(id) {
+  function loadItem(id, setStage) {
     var it = state.byId[id];
     if (!it) return;
     state.item = it;
-    state.slides = buildSlides(it);
+    if (setStage) { state.stage = stageDefault(it); applyStageUI(); }
+    state.slides = stageSlides(it, state.stage);
     state.index = 0;
     state.ddayText = ddayInfo(it);
     el.dday.value = state.ddayText;
-    renderTabs(); renderFields(); draw();
+    renderTabs(); renderFields(); draw(); renderPublish();
   }
 
   function applyJson() {
@@ -944,7 +1336,7 @@
     var it = state.item || {};
     var id = (it.id || "card").replace(/[^a-zA-Z0-9\-_]/g, "");
     var s = state.slides[i];
-    return "hellokitty_" + id + "_" + pad2(i + 1) + "_" + (s ? s.layout : "slide") + ".png";
+    return "todaykitty_" + id + "_" + pad2(i + 1) + "_" + (s ? s.layout : "slide") + ".png";
   }
 
   function saveSlide(i) {
@@ -1015,6 +1407,24 @@
   });
   el.applyJson.addEventListener("click", applyJson);
 
+  if (el.stageTabs) {
+    el.stageTabs.addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest("[data-stage]") : null;
+      if (!b) return;
+      applyStage(b.getAttribute("data-stage"));
+    });
+  }
+  if (el.pubTabs) {
+    el.pubTabs.addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest("[data-kind]") : null;
+      if (!b) return;
+      state.pubKind = b.getAttribute("data-kind");
+      renderPublish();
+    });
+  }
+  if (el.pubCopy) el.pubCopy.addEventListener("click", copyPublish);
+  if (el.pubDownload) el.pubDownload.addEventListener("click", downloadPublish);
+
   el.tabs.addEventListener("click", function (e) {
     var b = e.target.closest(".tab");
     if (!b) return;
@@ -1047,11 +1457,11 @@
   el.saveAll.addEventListener("click", saveAll);
   el.reset.addEventListener("click", function () {
     if (!state.item) return;
-    state.slides = buildSlides(state.item);
+    state.slides = stageSlides(state.item, state.stage);
     state.ddayText = ddayInfo(state.item);
     el.dday.value = state.ddayText;
-    renderTabs(); renderFields(); draw();
-    toast("문구를 아이템 기본값으로 되돌렸습니다");
+    renderTabs(); renderFields(); draw(); renderPublish();
+    toast("문구를 " + STAGE_NAME[state.stage] + " 기본값으로 되돌렸습니다");
   });
 
   document.addEventListener("keydown", function (e) {
@@ -1077,7 +1487,8 @@
       if (m) qid = decodeURIComponent(m[1]);
     } catch (e) { qid = ""; }
 
-    loadItem(state.byId[qid] ? qid : state.items[0].id);
+    loadItem(state.byId[qid] ? qid : state.items[0].id, true);
+    applyStageUI();
     ensureFonts();
   }
 
