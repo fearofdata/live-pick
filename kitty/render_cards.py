@@ -66,6 +66,12 @@ DEFAULT_BRAND = "HELLO KITTY 신상"
 DEFAULT_ACCENT = "#ff4d8d"
 DEFAULT_HUB = ""
 
+# 공식 채널 (2026-12-12 확정) — 캡션·CTA 카드에 같은 값으로 들어간다.
+PROFILE_LINK = "https://litt.ly/today.kitty.kr"
+PROFILE_LINK_LABEL = "litt.ly/today.kitty.kr"
+INSTAGRAM_URL = "https://www.instagram.com/today.kitty.kr/"
+CONTACT_EMAIL = "todaykitty.kr@gmail.com"
+
 FONT_CANDIDATES_REGULAR = [
     os.environ.get("HK_FONT_REGULAR", ""),
     "/usr/share/fonts/pickle-hwp/NotoSansCJKkr-Regular.otf",
@@ -590,8 +596,17 @@ def draw_slide_cta(img, draw, item, slide, p, accent, state):
               fill=p["ink"], anchor="mm",
               stroke_width=Fonts.stroke_for(52, 900), stroke_fill=p["ink"])
 
+    # 프로필 링크(리틀리) — 워터마크 위에 겹치므로 얇은 알약 배경을 깔아 가독성을 확보한다.
+    link_font = get_fonts().get(26, 600)
+    link_y = box_y + box_h + 150
+    link_w = draw.textlength(PROFILE_LINK_LABEL, font=link_font)
+    pill = (0, 0, 0, 96) if state["theme"] == "dark" else (255, 255, 255, 168)
+    draw.rounded_rectangle([W / 2 - link_w / 2 - 26, link_y - 30, W / 2 + link_w / 2 + 26, link_y + 30],
+                           radius=30, fill=pill)
+    draw.text((W / 2, link_y + 1), PROFILE_LINK_LABEL, font=link_font, fill=p["sub"], anchor="mm")
+
     if state.get("hub"):
-        draw.text((W / 2, box_y + box_h + 150), state["hub"], font=get_fonts().get(26, 600),
+        draw.text((W / 2, box_y + box_h + 194), state["hub"], font=get_fonts().get(22, 500),
                   fill=p["muted"], anchor="mm")
 
 
@@ -669,6 +684,8 @@ def build_caption(item, hub: str = ""):
         lines.append("자세한 정보와 판매처 링크: " + hub)
     lines.append("")
     lines.append("댓글에 [키티] 남겨주시면 재고 조회 링크를 DM으로 보내드려요.")
+    lines.append("프로필 링크: %s (판매처 링크 모음)" % PROFILE_LINK_LABEL)
+    lines.append("제휴·문의: %s" % CONTACT_EMAIL)
     lines.append("")
     lines.append("#헬로키티 #산리오 #신상 #굿즈 #콜라보")
     lines.append(DISCLOSURE)

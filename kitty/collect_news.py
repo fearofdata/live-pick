@@ -18,7 +18,9 @@ build.py(index.html·card-generator.html 인라인 폴백 갱신)와 daily/YYYY-
 주요 옵션
 ---------
     --date YYYY-MM-DD   기준일 (기본: 오늘, Asia/Seoul)
-    --sources LIST      실행할 소스 (기본: naver_news,google_news,x,naver_shopping,retail)
+    --sources LIST      실행할 소스
+                        (기본: naver_news,google_news,x,naver_shopping,
+                         naver_shopping_store,google_news_store,naver_news_store,retail)
     --limit N           소스별 최대 수집 건수 (기본 20)
     --max-apply N       --apply 시 최대 병합 건수 (기본 8)
     --no-retail         판매처 프로브 생략 (느린 소스 제외)
@@ -26,11 +28,25 @@ build.py(index.html·card-generator.html 인라인 폴백 갱신)와 daily/YYYY-
     --timeout S         HTTP 타임아웃 초 (기본 15)
     --quiet             요약 표를 줄임
 
+판매처 수집 보완 (2026-12-12 추가)
+----------------------------------
+올리브영(403)·다이소몰 검색(404)·무신사 API(400)·세븐일레븐/CU/KREAM(연결 실패)처럼
+판매처 사이트를 직접 긁을 수 없을 때, 우회하지 않고 **공개 검색 경로**로 같은 판매처의
+신상·재고 소식을 잡는다.
+
+    naver_shopping_store  네이버 쇼핑에서 '판매처명 + 상품' 쿼리로 검색해,
+                          결과의 **몰 이름(mallName)이 해당 판매처인 상품만** 남긴다.
+                          (다이소몰·무신사·컬리·올리브영은 네이버 쇼핑에 자사 몰 상품이 노출됨)
+    google_news_store     구글 뉴스 RSS 에 판매처별 쿼리 + 기간 필터(when:30d/90d/180d)
+    naver_news_store      네이버 뉴스에 판매처별 쿼리
+
 원칙
 ----
 - 100% 팩트: 수집한 원문에 있는 값만 쓴다. 가격·출시일이 없으면 비워 두고, 병합 항목은
   need_review=true / verified=false 로 표시해 검수 전 상태를 명시한다.
 - 차단·로그인 필요 소스는 우회하지 않고 status_log 에 blocked / no_public_endpoint / network_fail 로 남긴다.
+- 판매처는 '몰 이름(mallName)' > '본문에 적힌 판매처명' > '검색 쿼리' 순으로 신뢰한다.
+  후보의 store_basis 가 그 근거(mall / text / query)를 밝힌다.
 """
 
 from __future__ import annotations
@@ -82,11 +98,48 @@ GOOGLE_NEWS_QUERIES = ["헬로키티 굿즈", "산리오 신상", "헬로키티 
 SHOPPING_QUERIES = ["헬로키티 굿즈", "산리오 굿즈"]
 X_QUERY = "헬로키티 OR 산리오 신상 OR 재고 OR 후기"
 
+# 판매처별 보완 검색.
+#  - STORE_SHOPPING: 네이버 쇼핑 몰 검색 (자사 몰 상품이 노출되는 판매처만)
+#  - STORE_NEWS: (판매처, 구글 뉴스 검색어, 기간 필터, 네이버 뉴스 검색어)
+#  구글은 검색어에 when: 필터를 붙여 오래된 기사가 후보를 덮지 않게 했다.
+#  KREAM 은 "크림"만으로 찾으면 화장품·디저트 기사가 몰리므로 KREAM 을 직접 넣는다.
+STORE_SHOPPING = [
+    ("올리브영", ["올리브영 헬로키티 기획", "올리브영 산리오 콜라보", "올리브영 헬로키티"]),
+    ("다이소", ["다이소 헬로키티", "다이소 산리오"]),
+    ("무신사", ["무신사 산리오", "무신사 헬로키티"]),
+    ("컬리", ["컬리 산리오", "컬리 헬로키티"]),
+]
+
+STORE_NEWS = [
+    ("올리브영", "올리브영 (헬로키티 OR 산리오)", "when:90d", "올리브영 헬로키티"),
+    ("다이소", "다이소 (헬로키티 OR 산리오)", "when:90d", "다이소 헬로키티"),
+    ("무신사", "무신사 (헬로키티 OR 산리오)", "when:90d", "무신사 산리오"),
+    ("컬리", "컬리 (헬로키티 OR 산리오)", "when:90d", "컬리 산리오"),
+    ("스타벅스", "스타벅스 (헬로키티 OR 산리오)", "when:30d", "스타벅스 헬로키티"),
+    ("세븐일레븐", "세븐일레븐 (헬로키티 OR 산리오)", "when:30d", "세븐일레븐 헬로키티"),
+    ("CU", "CU (헬로키티 OR 산리오)", "when:90d", "CU 헬로키티"),
+    ("GS25", "GS25 (헬로키티 OR 산리오)", "when:90d", "GS25 산리오"),
+    ("KREAM", "KREAM 헬로키티", "when:365d", "KREAM 헬로키티"),
+]
+
+# 허브·인스타·문의 공식 채널 (2026-12-12 확정)
+INSTAGRAM_HANDLE = "@today.kitty.kr"
+INSTAGRAM_URL = "https://www.instagram.com/today.kitty.kr/"
+PROFILE_LINK = "https://litt.ly/today.kitty.kr"
+CONTACT_EMAIL = "todaykitty.kr@gmail.com"
+
 # 캐릭터/브랜드 = 관련성 필수 조건
 CORE_TERMS = [
     "헬로키티", "헬로 키티", "hello kitty", "hellokitty", "산리오", "sanrio",
     "쿠로미", "마이멜로디", "시나모롤", "포챠코", "폼폼푸린", "리틀트윈스타",
     "배드바츠마루", "구데타마", "요시킷티", "키티",
+]
+# 마켓 상품(price)은 '키티' 만으로 거르면 키티포터리·챠미키티 같은 동명 패션 브랜드가 섞인다.
+# 상품에는 산리오/헬로키티를 직접 가리키는 말이 있을 때만 통과시킨다.
+STRONG_CORE_TERMS = [
+    "헬로키티", "헬 로 키티", "hello kitty", "hellokitty", "산리오", "sanrio",
+    "쿠로미", "마이멜로디", "시나모롤", "포챠코", "폼폼푸린", "리틀트윈스타",
+    "배드바츠마루", "구데타마", "요시킷티", "한교동", "치이카와",
 ]
 # 신상/재고/발매 신호
 SIGNAL_TERMS = [
@@ -96,30 +149,55 @@ SIGNAL_TERMS = [
 ]
 LATER_SIGNALS = ["재입고", "완판", "품절", "후기", "실물", "2차", "추가 판매"]
 
+# 판매처 별칭은 정규식으로 찾는다.
+#  - 'cu' 처럼 짧은 영문 약어가 focus / cut / product 안에서 걸리는 오탐을 막으려고 영숫자 경계를 요구한다.
+#  - '크림' 은 화장품(수분 크림)·디저트(생크림)와 겹치므로 리셀 맥락이 같이 있을 때만 KREAM 으로 본다.
 STORE_HINTS = [
-    ("세븐일레븐", ["세븐일레븐", "7-eleven", "7eleven", "7-11", "711", "세븐앱", "코리아세븐"]),
-    ("CU", ["cu", "포켓cu", "bgf"]),
-    ("GS25", ["gs25", "우리동네gs"]),
-    ("이마트24", ["이마트24", "emart24"]),
-    ("스타벅스", ["스타벅스", "starbucks", "스벅"]),
-    ("올리브영", ["올리브영", "oliveyoung"]),
-    ("다이소", ["다이소", "daiso"]),
-    ("무신사", ["무신사", "musinsa"]),
-    ("KREAM", ["kream", "크림"]),
-    ("컬리", ["컬리", "kurly"]),
-    ("파파존스", ["파파존스", "papa john"]),
-    ("도미노피자", ["도미노"]),
-    ("던킨", ["던킨", "dunkin"]),
-    ("배스킨라빈스", ["배스킨", "베라", "baskin"]),
-    ("메가커피", ["메가커피", "메가엠지씨"]),
-    ("컴포즈커피", ["컴포즈"]),
-    ("투썸", ["투썸"]),
-    ("이디야", ["이디야"]),
-    ("파리바게뜨", ["파리바게뜨"]),
-    ("뚜레쥬르", ["뚜레쥬르"]),
-    ("롯데", ["롯데마트", "롯데리아", "롯데월드"]),
-    ("이마트", ["이마트"]),
-    ("홈플러스", ["홈플러스"]),
+    ("세븐일레븐", [r"세븐일레븐", r"7[\s\-]?eleven", r"7-11", r"\b711\b", r"세븐앱", r"코리아세븐"]),
+    ("CU", [r"(?<![a-z0-9])cu(?![a-z0-9])", r"포켓\s?cu", r"bgf\s?(?:리테일|retail)"]),
+    ("GS25", [r"(?<![a-z0-9])gs\s?25(?![a-z0-9])", r"우리동네\s?gs"]),
+    ("이마트24", [r"이마트\s?24", r"emart\s?24"]),
+    ("스타벅스", [r"스타벅스", r"starbucks", r"스벅"]),
+    ("올리브영", [r"올리브영", r"olive\s?young", r"올영"]),
+    ("다이소", [r"다이소", r"daiso"]),
+    ("무신사", [r"무신사", r"musinsa"]),
+    ("KREAM", [r"(?<![a-z])kream(?![a-z])",
+               r"크림\s?(?:거래|최저가|경매|리셀|앱|에서|마켓)",
+               r"크림\s?\(?kream"]),
+    ("컬리", [r"컬리", r"kurly"]),
+    ("파파존스", [r"파파존스", r"papa\s?john"]),
+    ("도미노피자", [r"도미노"]),
+    ("던킨", [r"던킨", r"dunkin"]),
+    ("배스킨라빈스", [r"배스킨", r"베라", r"baskin"]),
+    ("메가커피", [r"메가커피", r"메가엠지씨"]),
+    ("컴포즈커피", [r"컴포즈"]),
+    ("투썸", [r"투썸"]),
+    ("이디야", [r"이디야"]),
+    ("파리바게뜨", [r"파리바게뜨"]),
+    ("뚜레쥬르", [r"뚜레쥬르"]),
+    ("롯데", [r"롯데마트", r"롯데리아", r"롯데월드"]),
+    ("이마트", [r"이마트"]),
+    ("홈플러스", [r"홈플러스"]),
+]
+
+# 네이버 쇼핑의 '몰 이름(mallName)' → 판매처. 실제 응답으로 확인한 몰 이름만 넣는다.
+# (네이버 쇼핑에 자사 몰 상품이 노출되는 판매처: 올리브영 · 다이소몰 · 무신사 · 컬리)
+STORE_MALL_ALIASES = [
+    ("올리브영", "올리브영"),
+    ("올리브영온라인몰", "올리브영"),
+    ("다이소몰", "다이소"),
+    ("다이소", "다이소"),
+    ("무신사", "무신사"),
+    ("무신사스토어", "무신사"),
+    ("컬리", "컬리"),
+    ("마켓컬리", "컬리"),
+    ("뷰티컬리", "컬리"),
+    ("스타벅스", "스타벅스"),
+    ("세븐일레븐", "세븐일레븐"),
+    ("gs25", "GS25"),
+    ("cu", "CU"),
+    ("kream", "KREAM"),
+    ("크림", "KREAM"),
 ]
 
 CATEGORY_RULES = [
@@ -224,6 +302,26 @@ def norm_link(url: str) -> str:
     return host + path
 
 
+def link_key(url: str, kind: str = "") -> str:
+    """중복 판정용 링크 키.
+
+    뉴스·게시물은 추적 파라미터만 다른 같은 기사를 묶으려고 쿼리를 버린다(norm_link).
+    마켓 상품은 상품 번호가 쿼리에만 있어서(예: 다이소몰 ?pdNo=...) 쿼리를 살려야
+    서로 다른 상품이 하나로 합쳐지지 않는다.
+    """
+    if not url:
+        return ""
+    if kind != "price":
+        return norm_link(url)
+    try:
+        parts = urllib.parse.urlsplit(url)
+    except ValueError:
+        return url
+    host = parts.netloc.lower().replace("www.", "").replace("m.", "")
+    path = parts.path.rstrip("/")
+    return host + path + (("?" + parts.query) if parts.query else "")
+
+
 def slug_for(title: str, base_date: str) -> str:
     digest = hashlib.sha1(norm_text(title).encode("utf-8")).hexdigest()[:6]
     return "auto-%s-%s" % (base_date.replace("-", ""), digest)
@@ -241,13 +339,53 @@ def won(value) -> str:
     return "{:,}원".format(number)
 
 
-def guess_store(*texts) -> str:
-    blob = " ".join(t for t in texts if t).lower()
-    for name, hints in STORE_HINTS:
-        for hint in hints:
-            if hint.lower() in blob:
-                return name
+def store_from_mall(mall: str) -> str:
+    """네이버 쇼핑의 몰 이름(mallName)을 판매처명으로 바꿈. 모르는 몰(재판매상)은 빈 값."""
+    key = norm_text(mall or "")
+    if not key:
+        return ""
+    for alias, store in STORE_MALL_ALIASES:
+        if norm_text(alias) == key:
+            return store
     return ""
+
+
+SENT_SPLIT_RE = re.compile(r"[.。!?…\n▲▶■◆·|]+")
+
+
+def guess_store(*texts) -> str:
+    """텍스트에서 판매처를 찾는다.
+
+    1) 제목에 판매처명이 있으면 그 판매처(가장 강한 신호).
+    2) 제목에 없으면, **같은 문장 안에** 판매처명과 산리오/헬로키티가 같이 있는 경우만 인정한다.
+       (유통 라운드업 기사는 여러 판매처가 본문에 섞여 있어서, 단순 포함 여부로 붙이면
+        "GS25가 본죽과 협업" 문장만 있는 기사에 산리오 판매처로 GS25가 붙는 오탐이 생긴다)
+    3) 단서가 없으면 빈 값.
+    """
+    texts = [t for t in texts if t]
+    if not texts:
+        return ""
+    for name, patterns in STORE_HINTS:
+        for pat in patterns:
+            if re.search(pat, texts[0], re.I):
+                return name
+    body = " ".join(texts[1:])
+    if not body:
+        return ""
+    sentences = [s for s in SENT_SPLIT_RE.split(body) if s.strip()]
+    best, best_hits = "", 0
+    for name, patterns in STORE_HINTS:
+        hits = 0
+        for sentence in sentences:
+            if not any(re.search(pat, sentence, re.I) for pat in patterns):
+                continue
+            low = sentence.lower()
+            if not any(term.lower() in low for term in STRONG_CORE_TERMS):
+                continue
+            hits += 1
+        if hits > best_hits:
+            best, best_hits = name, hits
+    return best
 
 
 def guess_category(*texts) -> str:
@@ -692,6 +830,148 @@ def fetch_naver_shopping(ctx, limit: int):
 
 
 # ---------------------------------------------------------------------------
+# 소스 4-B: 판매처 보완 검색 (차단된 판매처의 공개 대체 경로)
+# ---------------------------------------------------------------------------
+
+def dedupe_raw(items, seen: set):
+    """같은 링크·같은 상품명 중복을 소스 안에서 먼저 정리한다."""
+    kept = []
+    for item in items:
+        key = link_key(item.get("link") or "", item.get("kind") or "") or norm_text(item.get("title") or "")
+        if not key or key in seen:
+            continue
+        seen.add(key)
+        kept.append(item)
+    return kept
+
+
+def fetch_naver_shopping_stores(ctx, limit: int):
+    """네이버 쇼핑에서 판매처명 쿼리로 검색하되, 몰 이름이 해당 판매처인 상품만 남긴다.
+
+    판매처 사이트가 403·404·타임아웃으로 막혀도, 그 판매처의 자사 몰 상품이
+    네이버 쇼핑에 노출되면 상품명·가격을 공개 페이지만으로 확보할 수 있다.
+    (2026-12-12 실측: 올리브영·다이소몰·무신사·컬리 몰 상품이 노출됨)
+    """
+    collected, http_status, err = [], 200, None
+    failed, total = 0, 0
+    seen: set = set()
+    for hint, queries in STORE_SHOPPING:
+        for query in queries:
+            total += 1
+            url = NAVER_SHOP_URL.format(q=urllib.parse.quote_plus(query))
+            status, text, error = http_get(url, timeout=ctx["timeout"])
+            http_status = status
+            if status != 200 or not text:
+                failed += 1
+                err = error or "HTTP %s" % status
+                continue
+            picked = []
+            for item in parse_naver_shopping(text):
+                mall_store = store_from_mall(item.get("press"))
+                if not mall_store or mall_store != hint:
+                    continue  # 재판매상 상품·타 판매처 몰 상품은 버린다
+                item["store_hint"] = hint
+                item["mall"] = item.get("press")
+                item["query"] = query
+                picked.append(item)
+            collected.extend(dedupe_raw(picked[:limit], seen))
+    return {
+        "source": "naver_shopping_store",
+        "label": "네이버 쇼핑 · 판매처몰",
+        "http_status": http_status,
+        "raw_items": collected,
+        "error": err,
+        "queries_total": total,
+        "queries_failed": failed,
+        "endpoint": NAVER_SHOP_URL.format(q="…") + " (판매처명 쿼리 · 몰명 필터)",
+    }
+
+
+def google_rss_get(url: str, timeout: float, attempts: int = 2):
+    """구글 뉴스 RSS 전용 GET — 429(요청 과다)는 잠시 쉬었다 다시 시도한다."""
+    status, text, error = 0, "", None
+    for attempt in range(attempts):
+        status, text, error = http_get(url, timeout=timeout)
+        if status != 429:
+            break
+        if attempt + 1 < attempts:
+            time.sleep(4.0 * (attempt + 1))
+    return status, text, error
+
+
+def fetch_google_news_stores(ctx, limit: int):
+    """구글 뉴스 RSS 에 판매처별 쿼리 + 기간 필터(when:)를 걸어 판매처 소식을 본다."""
+    base = ctx["base_date"]
+    collected, http_status, err = [], 200, None
+    failed, total = 0, 0
+    seen: set = set()
+    for hint, gquery, window, _nquery in STORE_NEWS:
+        total += 1
+        query = "%s %s" % (gquery, window)
+        url = GOOGLE_NEWS_URL.format(q=urllib.parse.quote_plus(query))
+        status, text, error = google_rss_get(url, ctx["timeout"])
+        http_status = status
+        if status != 200 or not text:
+            failed += 1
+            err = error or "HTTP %s" % status
+            continue
+        picked = []
+        for item in parse_google_rss(text, base):
+            item["store_hint"] = hint
+            item["query"] = query
+            picked.append(item)
+        # 최신 보도부터 limit 건만(구글 RSS 는 관련도 순으로 오래된 기사도 섞인다)
+        picked.sort(key=lambda it: it.get("published") or "", reverse=True)
+        collected.extend(dedupe_raw(picked[: max(limit, 10)], seen))
+    return {
+        "source": "google_news_store",
+        "label": "구글 뉴스 · 판매처 쿼리",
+        "http_status": http_status,
+        "raw_items": collected,
+        "error": err,
+        "queries_total": total,
+        "queries_failed": failed,
+        "endpoint": GOOGLE_NEWS_URL.format(q="…") + " (판매처명 + when: 필터)",
+    }
+
+
+def fetch_naver_news_stores(ctx, limit: int):
+    """네이버 뉴스 검색에 판매처별 쿼리를 넣어 국내 보도 흐름을 본다."""
+    base = ctx["base_date"]
+    collected, http_status, err = [], 200, None
+    failed, total = 0, 0
+    seen: set = set()
+    for hint, _gquery, _window, nquery in STORE_NEWS:
+        if not nquery:
+            continue
+        total += 1
+        query = nquery
+        url = NAVER_NEWS_URL.format(q=urllib.parse.quote_plus(query))
+        status, text, error = http_get(url, timeout=ctx["timeout"])
+        http_status = status
+        if status != 200 or not text:
+            failed += 1
+            err = error or "HTTP %s" % status
+            continue
+        picked = []
+        for item in parse_naver_news(text, base)[: max(limit, 10)]:
+            item["store_hint"] = hint
+            item["query"] = query
+            picked.append(item)
+        collected.extend(dedupe_raw(picked, seen))
+    return {
+        "source": "naver_news_store",
+        "label": "네이버 뉴스 · 판매처 쿼리",
+        "http_status": http_status,
+        "raw_items": collected,
+        "error": err,
+        "queries_total": total,
+        "queries_failed": failed,
+        "endpoint": NAVER_NEWS_URL.format(q="…") + " (판매처명 쿼리)",
+    }
+
+
+# ---------------------------------------------------------------------------
 # 소스 5: 판매처 공개 엔드포인트 프로브 (차단 시 graceful skip + 사유 기록)
 # ---------------------------------------------------------------------------
 RETAIL_PROBES = [
@@ -707,6 +987,10 @@ RETAIL_PROBES = [
      "https://api.musinsa.com/api2/dp/v1/plp/goods?gf=A&sort=pop_score&keyword={q}&page=1&size=20"),
     ("kream", "KREAM 검색",
      "https://kream.co.kr/search?keyword={q}"),
+    ("kurly", "컬리 검색",
+     "https://www.kurly.com/search?sword={q}"),
+    ("gs25", "GS25",
+     "https://www.gs25.com/"),
 ]
 
 
@@ -785,8 +1069,8 @@ def title_similarity(a: str, b: str) -> float:
 def is_duplicate(cand, ids, links, titles, seen_links, seen_titles):
     if cand["id"] in ids:
         return "id"
-    link_key = norm_link(cand["link"])
-    if link_key and (link_key in links or link_key in seen_links):
+    lkey = link_key(cand.get("link", ""), cand.get("source_kind", ""))
+    if lkey and (lkey in links or lkey in seen_links):
         return "link"
     title_key = norm_text(cand["title"])
     if not title_key:
@@ -801,6 +1085,22 @@ def is_duplicate(cand, ids, links, titles, seen_links, seen_titles):
         if title_similarity(title_key, existing) >= 0.40:
             return "title~~"
     return None
+
+
+def find_owner(cand, kept_by_link, kept_by_title, candidates):
+    """중복 후보와 같은 기사로 보는 이미 채택된 후보를 찾는다(링크 → 같은 제목 → 비슷한 제목 순)."""
+    lkey = link_key(cand.get("link", ""), cand.get("source_kind", ""))
+    if lkey and lkey in kept_by_link:
+        return kept_by_link[lkey]
+    tkey = norm_text(cand.get("title", ""))
+    if tkey and tkey in kept_by_title:
+        return kept_by_title[tkey]
+    best, best_score = None, 0.0
+    for other in candidates:
+        score = title_similarity(cand.get("title", ""), other.get("title", ""))
+        if score > best_score:
+            best, best_score = other, score
+    return best if best_score >= 0.40 else None
 
 
 # ---------------------------------------------------------------------------
@@ -821,6 +1121,10 @@ def to_candidate(raw, source, ctx):
     cores, signals = keyword_hits(title, summary)
     if not cores:
         return None, "offtopic"
+    if raw.get("kind") == "price":
+        blob_strong = (title + " " + summary).lower()
+        if not any(t.lower() in blob_strong for t in STRONG_CORE_TERMS):
+            return None, "offbrand"  # 동명 패션 브랜드·일반 키티 프린트 상품 제외
     # 관련성: 제목에 캐릭터·브랜드가 있거나, 요약 첫머리에 있고 제목이 신상 신호여야 한다.
     # (본문에 스치듯 언급된 일반 유통·연예 기사를 걸러내기 위한 규칙)
     blob_l = title.lower()
@@ -854,7 +1158,25 @@ def to_candidate(raw, source, ctx):
     if any(s in (title + summary) for s in LATER_SIGNALS):
         score += 1
 
-    store = guess_store(title, summary)
+    # 판매처 분류: 몰 이름(mall) > 본문에 적힌 판매처명(text) > 검색 쿼리(query)
+    #  - 마켓 상품(price)은 '몰 이름'만 믿는다. 재판매상 상품명에 적힌 "올리브영"은 그 판매처 상품이 아니다.
+    #  - 뉴스·X 는 제목 → 본문 순으로 판매처명을 찾고, 단서가 없을 때만 쿼리 판매처를 쓴다.
+    kind = raw.get("kind")
+    mall = raw.get("mall") or ""
+    store, store_basis = "", ""
+    mall_store = store_from_mall(raw.get("press") if kind == "price" else mall)
+    if kind == "price":
+        if mall_store:
+            store, store_basis = mall_store, "mall"
+    else:
+        store = guess_store(title, summary, raw.get("press") or "")
+        if store:
+            store_basis = "text"
+        elif mall_store:
+            store, store_basis = mall_store, "mall"
+        # 단서가 전혀 없으면 판매처를 비워 둔다. 검색 쿼리에 쓴 판매처를 그대로 붙이면
+        # 다른 판매처 기사에 엉뚱한 이름이 붙는다(예: '티머니 카드' 기사 → 무신사).
+        # 쿼리 판매처는 store_hint 에만 기록하고 허브 표시에는 쓰지 않는다.
     price_value = raw.get("price_value") or 0
     candidate = {
         "id": slug_for(title, base.isoformat()),
@@ -865,6 +1187,9 @@ def to_candidate(raw, source, ctx):
         "source_kind": raw.get("kind", "news"),
         "press": raw.get("press", ""),
         "store": store,
+        "store_basis": store_basis,
+        "store_hint": raw.get("store_hint", ""),
+        "mall": mall or (raw.get("press") if kind == "price" else ""),
         "price": won(price_value),
         "published": published.isoformat() if published else None,
         "published_raw": raw.get("published_raw", ""),
@@ -976,7 +1301,7 @@ def to_hub_item(cand, base: date):
             {"type": "guide", "layout": "guide", "title": "검수 후 채울 항목",
              "steps": ["판매처·판매 방식 확인", "가격·재고 확인", "카드 문구 확정"]},
             {"type": "cta", "layout": "cta", "title": "댓글에 [키티] 남겨주세요",
-             "body": "재고 조회 링크와 판매처 바로가기를 DM으로 보내드려요"},
+             "body": "재고 조회 링크와 판매처 바로가기를 DM으로 보내드려요 · 프로필 링크 litt.ly/today.kitty.kr"},
         ],
         "note": "자동 수집 항목입니다. 가격·출시일·판매 방식은 원문에서 확인한 뒤 verified=true 로 바꿔 주세요. (수집: %s / %s)"
                 % (cand["source"], cand.get("query") or "-"),
@@ -1046,6 +1371,18 @@ def render_daily(base: date, collected, applied_items):
         ))
     lines.append("")
 
+    store_counts = collected.get("counts", {}).get("by_store") or {}
+    if store_counts:
+        lines.append("## 0-1. 판매처별 신규 후보")
+        lines.append("")
+        lines.append("| 판매처 | 후보 | 포착 소스 |")
+        lines.append("|---|---|---|")
+        for name, count in store_counts.items():
+            srcs = sorted({c.get("source", "") for c in collected["candidates"]
+                           if (c.get("store") or "미확인") == name})
+            lines.append("| %s | %d | %s |" % (name, count, ", ".join(srcs)))
+        lines.append("")
+
     buckets = {"D-N": [], "D-Day": [], "D+N": [], "unknown": []}
     for cand in collected["candidates"]:
         buckets.setdefault(cand["phase"], []).append(cand)
@@ -1096,6 +1433,8 @@ def render_daily(base: date, collected, applied_items):
     lines.append("2. 가격·재고는 2장 가격표와 4장 확인법 참고")
     lines.append("")
     lines.append("댓글에 [키티] 남겨주시면 재고 조회 링크와 판매처 바로가기를 DM으로 보내드려요.")
+    lines.append("프로필 링크: litt.ly/today.kitty.kr (판매처 링크 모음)")
+    lines.append("제휴·문의: %s" % CONTACT_EMAIL)
     lines.append("")
     lines.append("#헬로키티 #산리오 #신상 #굿즈 #콜라보")
     lines.append("(대가성 고지: 본 게시물은 제휴 링크를 포함할 수 있습니다)")
@@ -1150,7 +1489,13 @@ FETCHERS = {
     "google_news": fetch_google_news,
     "x": fetch_x,
     "naver_shopping": fetch_naver_shopping,
+    "naver_shopping_store": fetch_naver_shopping_stores,
+    "google_news_store": fetch_google_news_stores,
+    "naver_news_store": fetch_naver_news_stores,
 }
+
+# 판매처 보완 소스(쿼리 단위로 상한을 이미 걸었음)
+STORE_SOURCES = ("naver_shopping_store", "google_news_store", "naver_news_store")
 
 
 def run(args):
@@ -1161,6 +1506,9 @@ def run(args):
     sources = [s.strip() for s in (args.sources or "").split(",") if s.strip()]
     if not sources:
         sources = ["naver_news", "google_news", "x", "naver_shopping"]
+        # 판매처 보완 경로(차단된 판매처를 공개 검색으로 우회 수집)
+        if not args.no_store_search:
+            sources += ["naver_shopping_store", "google_news_store", "naver_news_store"]
         if not args.no_retail:
             sources.append("retail")
 
@@ -1236,7 +1584,14 @@ def run(args):
             "endpoint": result.get("endpoint"),
             "elapsed_ms": result.get("elapsed_ms") or int((time.time() - began) * 1000),
         })
-        for raw in raw_items[: max(args.limit * 3, args.limit)]:
+        # 기존 소스는 종전과 같은 상한(limit×3)을 유지해 결과가 갑자기 늘지 않게 한다.
+        # 판매처 보완 소스는 쿼리 단위 상한을 이미 걸었으므로 그대로 통과시킨다
+        # (여기서 또 자르면 뒤쪽 판매처 쿼리인 CU·GS25·KREAM 결과가 통째로 날아간다).
+        if source in STORE_SOURCES:
+            selected = raw_items
+        else:
+            selected = raw_items[: max(args.limit * 3, args.limit)]
+        for raw in selected:
             raw["_source"] = source
             raw_all.append(raw)
 
@@ -1257,19 +1612,34 @@ def run(args):
         cand["source"] = source
         converted.append(cand)
 
-    converted.sort(key=lambda c: (c.get("release_date") is None, -c["score"]))
+    converted.sort(key=lambda c: (c.get("release_date") is None, not c.get("store"), -c["score"]))
 
     candidates, seen_links, seen_titles = [], set(), set()
+    # 중복으로 밀린 후보가 판매처 정보를 갖고 있으면, 이미 채택된 같은 기사에 판매처만 보탠다.
+    # (일반 뉴스 쿼리가 먼저 집은 기사를 판매처 쿼리 결과가 보강하는 경우)
+    kept_by_link, kept_by_title = {}, {}
     for cand in converted:
         if args.keep_duplicates:
             candidates.append(cand)
             continue
         dup = is_duplicate(cand, ids, links, titles, seen_links, seen_titles)
         if dup:
+            if cand.get("store"):
+                owner = find_owner(cand, kept_by_link, kept_by_title, candidates)
+                if owner is not None and not owner.get("store"):
+                    owner["store"] = cand["store"]
+                    owner["store_basis"] = cand["store_basis"]
+                    owner["store_hint"] = owner.get("store_hint") or cand.get("store_hint", "")
+                    if cand.get("store_basis") == "mall":
+                        owner["mall"] = cand.get("mall") or owner.get("mall", "")
             duplicates[dup] = duplicates.get(dup, 0) + 1
             continue
-        seen_links.add(norm_link(cand["link"]))
+        lkey = link_key(cand.get("link", ""), cand.get("source_kind", ""))
+        seen_links.add(lkey)
         seen_titles.add(norm_text(cand["title"]))
+        if lkey:
+            kept_by_link.setdefault(lkey, cand)
+        kept_by_title.setdefault(norm_text(cand["title"]), cand)
         candidates.append(cand)
 
     # 단계(D-Day → D-N → D+N → 미분류) 우선, 같은 단계 안에서는 점수 내림차순·최신 보도 순
@@ -1290,6 +1660,13 @@ def run(args):
     for cand in candidates:
         by_phase[cand["phase"]] = by_phase.get(cand["phase"], 0) + 1
 
+    # 판매처별 신규 후보 건수(브리핑·비교용)
+    by_store = {}
+    for cand in candidates:
+        key = cand.get("store") or "미확인"
+        by_store[key] = by_store.get(key, 0) + 1
+    by_store = dict(sorted(by_store.items(), key=lambda kv: -kv[1]))
+
     COLLECTED_DIR.mkdir(parents=True, exist_ok=True)
     collected = {
         "date": base.isoformat(),
@@ -1300,6 +1677,9 @@ def run(args):
             "google_news": GOOGLE_NEWS_QUERIES,
             "x": [X_QUERY],
             "naver_shopping": SHOPPING_QUERIES,
+            "naver_shopping_store": {hint: qs for hint, qs in STORE_SHOPPING},
+            "google_news_store": ["%s %s" % (g, w) for _h, g, w, _n in STORE_NEWS],
+            "naver_news_store": [n for _h, _g, _w, n in STORE_NEWS if n],
         },
         "existing_items": existing_count,
         "counts": {
@@ -1309,6 +1689,7 @@ def run(args):
             "duplicate_breakdown": duplicates,
             "offtopic": offtopic,
             "by_phase": by_phase,
+            "by_store": by_store,
         },
         "status_log": status_log,
         "candidates": candidates,
@@ -1453,6 +1834,9 @@ def print_summary(collected, collected_path, applied_items, build_result, daily_
     print("단계: D-N %d · D-Day %d · D+N %d · 미분류 %d" % (
         counts["by_phase"].get("D-N", 0), counts["by_phase"].get("D-Day", 0),
         counts["by_phase"].get("D+N", 0), counts["by_phase"].get("unknown", 0)))
+    store_counts = counts.get("by_store") or {}
+    if store_counts:
+        print("판매처: " + " · ".join("%s %d" % (k, v) for k, v in store_counts.items()))
     print("후보 큐: %s" % collected_path.relative_to(HERE))
     if applied_items:
         print("병합: %d건 → data.json (need_review=true)" % len(applied_items))
@@ -1480,10 +1864,14 @@ def main():
     parser.add_argument("--dry-run", action="store_true", help="수집만 수행(기본 동작과 동일). data.json 은 건드리지 않음")
     parser.add_argument("--daily", action="store_true", help="병합 없이 daily 초안만 생성")
     parser.add_argument("--date", help="기준일 YYYY-MM-DD (기본: 오늘)")
-    parser.add_argument("--sources", help="쉼표 구분 소스 목록 (naver_news,google_news,x,naver_shopping,retail)")
+    parser.add_argument("--sources", help="쉼표 구분 소스 목록 "
+                                          "(naver_news,google_news,x,naver_shopping,"
+                                          "naver_shopping_store,google_news_store,naver_news_store,retail)")
     parser.add_argument("--limit", type=int, default=20, help="소스별 최대 수집 건수")
     parser.add_argument("--max-apply", type=int, default=8, help="--apply 시 최대 병합 건수")
     parser.add_argument("--no-retail", action="store_true", help="판매처 프로브 생략")
+    parser.add_argument("--no-store-search", action="store_true",
+                        help="판매처 보완 검색(naver_shopping_store·google_news_store·naver_news_store) 생략")
     parser.add_argument("--check-links", action="store_true", help="후보 링크 HTTP 상태 확인")
     parser.add_argument("--keep-duplicates", action="store_true", help="중복 제거 끄기(디버깅)")
     parser.add_argument("--timeout", type=float, default=15.0, help="HTTP 타임아웃(초)")
