@@ -271,8 +271,8 @@
     </a>
     <nav class="top" aria-label="주요 메뉴">
       <a href="#calendar" class="active" aria-current="page">신상 캘린더</a>
-      <a href="card-generator.html">🎨 3단계 생성기</a>
-      <a href="analytics.html">📊 클릭·수익 현황</a>
+      <a href="#grid">신상 목록</a>
+      <a href="#" id="navInsta" target="_blank" rel="noopener">인스타그램</a>
       <a href="#" class="ask" id="btnContactTop">광고·제휴·공구 문의</a>
     </nav>
   </div>
@@ -357,8 +357,7 @@
       <h4>바로가기</h4>
       <ul>
         <li><a href="#calendar">신상 캘린더</a></li>
-        <li><a href="card-generator.html">3단계 생성기 (카드뉴스·캡션·블로그)</a></li>
-        <li><a href="analytics.html">클릭·수익 현황</a></li>
+        <li><a href="#grid">신상 목록·가격표</a></li>
         <li><a href="#" id="btnContactFoot">광고·제휴·공구 문의</a></li>
         <li><a href="#" id="footInsta" target="_blank" rel="noopener">인스타그램 @today.kitty.kr</a></li>
         <li><a href="#" id="footBlog" target="_blank" rel="noopener">네이버 블로그</a></li>
@@ -403,7 +402,6 @@
         <a class="btn primary" id="mLink" target="_blank" rel="noopener">원문·공식 정보 보기 ↗</a>
         <!-- 쿠팡파트너스: trackingCode가 들어간 링크로 바꾸면 수수료가 붙습니다 -->
         <a class="btn" id="mCoupang" target="_blank" rel="nofollow sponsored noopener" data-coupang-slot="modal">쿠팡에서 비슷한 상품 보기 ↗</a>
-        <a class="btn" id="mCard">이 아이템으로 카드뉴스 만들기</a>
       </div>
 
       <p class="sec-title">판매처 직통 링크</p>
@@ -511,7 +509,7 @@
     mTitle: document.getElementById("mTitle"), mSub: document.getElementById("mSub"),
     mSpecs: document.getElementById("mSpecs"), mPrices: document.getElementById("mPrices"),
     mLink: document.getElementById("mLink"), mCoupang: document.getElementById("mCoupang"),
-    mCard: document.getElementById("mCard"), mChannels: document.getElementById("mChannels"),
+    mChannels: document.getElementById("mChannels"),
     mStock: document.getElementById("mStock"), mNote: document.getElementById("mNote"),
     mTags: document.getElementById("mTags"), mRelated: document.getElementById("mRelated"),
     mClose: document.getElementById("mClose")
@@ -877,6 +875,8 @@
   /* ---------- 설정 반영 ---------- */
   function initConfig() {
     var s = CFG.site || {};
+    var ni = document.getElementById("navInsta");
+    if (ni) { if (s.instagram) ni.href = s.instagram; else ni.style.display = "none"; }
     var fi = document.getElementById("footInsta");
     if (fi) { if (s.instagram) fi.href = s.instagram; else fi.style.display = "none"; }
     var fb = document.getElementById("footBlog");
@@ -924,7 +924,6 @@
     var kw = it.coupang_keyword || (it.title + " " + (it.store || ""));
     el.mCoupang.href = affiliateUrl("coupang", kw, "https://www.coupang.com/np/search?q=" + encodeURIComponent(kw));
     tagTrack(el.mCoupang, it, "coupang", "affiliate", ((AFF.coupang || {}).label) || "쿠팡(파트너스)");
-    el.mCard.href = "card-generator.html?id=" + encodeURIComponent(it.id);
 
     var chs = it.channels || [];
     el.mChannels.innerHTML = chs.length ? chs.map(function (c) {
