@@ -968,7 +968,7 @@
       if (cov.subtitle) L.push(cov.subtitle);
       L.push("");
       L.push(whenText(it) + (dd ? " (" + dd + ")" : ""));
-      specsLines(it, 3).forEach(function (x) { L.push("- " + x); });
+      pointLines(it, 3).forEach(function (x) { L.push("- " + x); });
       L.push("");
       L.push("나오기 전에 미리 정리해 뒀어요. 저장해 두고 출시일에 꺼내 보세요.");
       L.push("댓글에 [키티] 남겨주시면 출시 당일 판매처·재고 링크를 DM으로 보내드려요.");
@@ -1055,7 +1055,10 @@
 
     L.push(stage === "pre" ? "2. 출시 전에 미리 알아둘 점" : stage === "post" ? "2. 실물에서 확인할 점" : "2. 품목별 가격과 구성");
     if (stage !== "post") priceRows(it, 6).forEach(function (x) { L.push(x); });
-    (it.specs || []).slice(0, 4).forEach(function (r) { L.push("- " + r[0] + ": " + r[1]); });
+    (it.specs || []).filter(function (r) {
+      if (stage !== "post") return true;
+      return !/^(가격|판매가|출시)$/.test(String(r[0] || "").trim());
+    }).slice(0, 4).forEach(function (r) { L.push("- " + r[0] + ": " + r[1]); });
     L.push("");
 
     L.push("3. 어디서 살 수 있나");
