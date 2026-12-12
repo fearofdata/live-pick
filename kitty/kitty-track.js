@@ -3,7 +3,8 @@
    ----------------------------------------------------------------------------
    저장 위치 : localStorage["kitty_click_stats"]  (최근 4,000건 유지)
    기록 필드 : id(상품 id) · item(상품명) · store(아이템 판매처) · vendor(클릭한
-              판매처/채널 키) · vendorLabel · kind(channel/affiliate/source/banner/
+              판매처/채널 키 — coupang·naver·oliveyoung·musinsa·kream 등)
+              · vendorLabel · kind(channel/affiliate/source/banner/
               inquiry) · page · stage · url · ts(밀리초) · day(YYYY-MM-DD)
 
    공개 훅
@@ -27,8 +28,10 @@
   var HOSTS = [
     { re: /(^|\.)coupang\.com$/i,                     key: "coupang",     label: "쿠팡(파트너스)" },
     { re: /(^|\.)coupang\.partners|partners\.coupang/i, key: "coupang",     label: "쿠팡(파트너스)" },
-    { re: /(^|\.)naver\.com$/i,                        key: "naver",       label: "네이버" },
+    { re: /(^|\.)naver\.com$/i,                        key: "naver",       label: "네이버 쇼핑" },
     { re: /(^|\.)oliveyoung\.co\.kr$/i,                key: "oliveyoung",  label: "올리브영" },
+    { re: /(^|\.)musinsa\.com$/i,                      key: "musinsa",     label: "무신사" },
+    { re: /(^|\.)kream\.co\.kr$/i,                     key: "kream",       label: "크림(KREAM)" },
     { re: /(^|\.)7-eleven\.co\.kr$/i,                  key: "seveneleven", label: "세븐일레븐" },
     { re: /(^|\.)starbucks\.co\.kr$/i,                 key: "starbucks",   label: "스타벅스" },
     { re: /(^|\.)daisomall\.co\.kr$/i,                 key: "daiso",       label: "다이소" },
@@ -38,7 +41,8 @@
 
   var STORE_KEYS = {
     "세븐일레븐": "seveneleven", "스타벅스": "starbucks", "올리브영": "oliveyoung",
-    "다이소": "daiso", "CU": "cu", "쿠팡": "coupang", "네이버": "naver"
+    "다이소": "daiso", "CU": "cu", "쿠팡": "coupang", "네이버": "naver",
+    "네이버 쇼핑": "naver", "무신사": "musinsa", "크림": "kream", "크림(KREAM)": "kream"
   };
 
   function pad2(n) { return (n < 10 ? "0" : "") + n; }
@@ -148,8 +152,10 @@
     var days = opts.days || 7;
     var weights = opts.vendors || [
       { key: "coupang", label: "쿠팡(파트너스)", w: 5 },
-      { key: "naver", label: "네이버", w: 3 },
+      { key: "naver", label: "네이버 쇼핑", w: 3 },
       { key: "oliveyoung", label: "올리브영", w: 2 },
+      { key: "musinsa", label: "무신사", w: 2 },
+      { key: "kream", label: "크림(KREAM)", w: 1 },
       { key: "seveneleven", label: "세븐일레븐", w: 2 },
       { key: "starbucks", label: "스타벅스", w: 2 },
       { key: "daiso", label: "다이소", w: 1 },
@@ -171,7 +177,7 @@
       made.push({
         id: String(it.id), item: String(it.title || it.id), store: String(it.store || ""),
         vendor: vv.key, vendorLabel: vv.label,
-        kind: (vv.key === "coupang" || vv.key === "naver" || vv.key === "oliveyoung") ? "affiliate" : "channel",
+        kind: (vv.key === "coupang" || vv.key === "naver" || vv.key === "oliveyoung" || vv.key === "musinsa" || vv.key === "kream") ? "affiliate" : "channel",
         page: "index.html", stage: "", url: "", ts: ts, day: ymd(d)
       });
     }

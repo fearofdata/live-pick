@@ -177,6 +177,21 @@
   .btn.primary:hover{background:#ff6a9f}
   .btn.sm{padding:9px 13px;font-size:12.5px;font-weight:600}
 
+  /* ===== 전 판매처 버튼 (쿠팡·네이버·올리브영·무신사·크림) ===== */
+  .store-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:10px}
+  @media (max-width:700px){.store-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  @media (max-width:420px){.store-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .store-btn{display:flex;align-items:center;gap:8px;min-width:0;padding:10px 11px;border-radius:12px;
+    border:1px solid var(--line);background:var(--bg-soft);transition:transform .16s,border-color .16s,background .16s}
+  .store-btn:hover{transform:translateY(-1px);border-color:var(--brand,#3d4250);background:#24272f}
+  .store-btn .mark{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;flex:none;
+    background:var(--brand,#333);color:var(--brand-ink,#fff);font-size:12.5px;font-weight:900;letter-spacing:-.02em;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+  .store-btn .tx{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+  .store-btn .tx b{font-size:12.5px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .store-btn .tx span{font-size:10.5px;color:var(--muted);white-space:nowrap}
+  .store-note{margin:0 0 22px;font-size:11.5px;color:var(--muted);line-height:1.6}
+
   .stock{border:1px solid rgba(77,214,179,.28);background:rgba(77,214,179,.05);border-radius:14px;padding:16px 18px;margin-bottom:20px}
   .stock-head{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
   .stock-head .app{font-size:13px;font-weight:800;color:#8cead3;background:rgba(77,214,179,.13);
@@ -260,7 +275,7 @@
 <body>
 
 <div class="disclosure">
-  <b>대가성 고지</b> · 이 페이지는 쿠팡파트너스·네이버 쇼핑 커넥트 활동의 일환으로, 이에 따른 일정액의 수수료를 받을 수 있습니다. 가격·재고는 각 판매처 공식 안내가 우선입니다.
+  <b>대가성 고지</b> · 이 페이지는 쿠팡파트너스·네이버 쇼핑 커넥트 등 제휴 프로그램 활동의 일환으로 일정액의 수수료를 받을 수 있으며, 제휴 링크가 없는 판매처는 일반 검색 링크로 연결됩니다. 가격·재고는 각 판매처 공식 안내가 우선입니다.
 </div>
 
 <header class="site">
@@ -400,9 +415,11 @@
 
       <div class="actions">
         <a class="btn primary" id="mLink" target="_blank" rel="noopener">원문·공식 정보 보기 ↗</a>
-        <!-- 쿠팡파트너스: trackingCode가 들어간 링크로 바꾸면 수수료가 붙습니다 -->
-        <a class="btn" id="mCoupang" target="_blank" rel="nofollow sponsored noopener" data-coupang-slot="modal">쿠팡에서 비슷한 상품 보기 ↗</a>
       </div>
+
+      <p class="sec-title">전 판매처 가격 · 재고 한 번에 보기</p>
+      <div class="store-grid" id="mStores" aria-label="판매처 바로가기"></div>
+      <p class="store-note" id="mStoresNote">버튼을 누르면 해당 판매처에서 상품명으로 검색한 결과가 새 탭으로 열립니다. 제휴 링크가 설정된 판매처는 자동으로 제휴 링크로 연결됩니다. 가격·재고는 각 판매처 기준입니다.</p>
 
       <p class="sec-title">판매처 직통 링크</p>
       <div class="actions" id="mChannels" style="margin-bottom:22px"></div>
@@ -508,7 +525,7 @@
     mIcon: document.getElementById("mIcon"), mMeta: document.getElementById("mMeta"),
     mTitle: document.getElementById("mTitle"), mSub: document.getElementById("mSub"),
     mSpecs: document.getElementById("mSpecs"), mPrices: document.getElementById("mPrices"),
-    mLink: document.getElementById("mLink"), mCoupang: document.getElementById("mCoupang"),
+    mLink: document.getElementById("mLink"), mStores: document.getElementById("mStores"),
     mChannels: document.getElementById("mChannels"),
     mStock: document.getElementById("mStock"), mNote: document.getElementById("mNote"),
     mTags: document.getElementById("mTags"), mRelated: document.getElementById("mRelated"),
@@ -728,18 +745,56 @@
   }
 
   /* ---------- 제휴 링크 · 클릭 트래킹 ---------- */
-  function affiliateUrl(key, keyword, fallback) {
-    var c = AFF[key];
-    if (!c || c.enabled === false) return fallback;
-    var tpl = c.linkTemplate || "";
-    if (!tpl) return fallback;
-    var url = tpl.replace(/\{keyword\}/g, encodeURIComponent(keyword || ""))
-                 .replace(/\{itemId\}/g, encodeURIComponent(keyword || ""));
-    var params = c.params || {};
-    Object.keys(params).forEach(function (k) {
+  /* 설정 순서: linkTemplate(제휴 코드) → searchTemplate(기본 검색) → fallback */
+  function fillTpl(tpl, keyword) {
+    return String(tpl)
+      .replace(/\{keyword\}/g, encodeURIComponent(keyword || ""))
+      .replace(/\{itemId\}/g, encodeURIComponent(keyword || ""));
+  }
+  function appendParams(url, params) {
+    Object.keys(params || {}).forEach(function (k) {
       if (params[k]) url += (url.indexOf("?") === -1 ? "?" : "&") + encodeURIComponent(k) + "=" + encodeURIComponent(params[k]);
     });
     return url;
+  }
+  function affiliateUrl(key, keyword, fallback) {
+    var c = AFF[key];
+    if (!c || c.enabled === false) return fallback;
+    if (c.linkTemplate) return appendParams(fillTpl(c.linkTemplate, keyword), c.params);
+    if (c.searchTemplate) return fillTpl(c.searchTemplate, keyword);
+    return fallback;
+  }
+  function isAffiliate(key) {
+    var c = AFF[key];
+    return !!(c && c.enabled !== false && c.linkTemplate);
+  }
+  function storeKeyList() {
+    var list = CFG.stores;
+    if (!list || !list.length) list = ["coupang", "naver", "oliveyoung", "musinsa", "kream"];
+    return list;
+  }
+  function storeKeyword(it) {
+    return it.coupang_keyword || it.title || "";
+  }
+
+  /* 모달의 "전 판매처" 버튼 5종 */
+  function renderStoreButtons(it) {
+    if (!el.mStores) return;
+    var kw = storeKeyword(it);
+    var html = storeKeyList().map(function (key) {
+      var c = AFF[key];
+      if (!c || c.enabled === false) return "";
+      var url = affiliateUrl(key, kw, "");
+      if (!url) return "";
+      var aff = isAffiliate(key);
+      return '<a class="store-btn" href="' + esc(url) + '" target="_blank" rel="noopener nofollow' + (aff ? " sponsored" : "") +
+        '" style="--brand:' + esc(c.brandColor || "#3d4250") + ';--brand-ink:' + esc(c.brandInk || "#ffffff") + '"' +
+        ' data-track="1" data-vendor="' + esc(key) + '" data-vendor-label="' + esc(c.partner || c.label || key) + '"' +
+        ' data-item="' + esc(it.id) + '" data-kind="' + (aff ? "affiliate" : "channel") + '">' +
+        '<span class="mark" aria-hidden="true">' + esc(c.mark || String(c.label || key).charAt(0)) + "</span>" +
+        '<span class="tx"><b>' + esc(c.label || key) + "</b><span>" + (aff ? "제휴 링크" : "검색·재고") + "</span></span></a>";
+    }).join("");
+    el.mStores.innerHTML = html;
   }
 
   function tagTrack(a, it, vendor, kind, label) {
@@ -921,9 +976,7 @@
     el.mLink.style.display = it.link ? "" : "none";
     tagTrack(el.mLink, it, "official", "source", "원문·공식");
 
-    var kw = it.coupang_keyword || (it.title + " " + (it.store || ""));
-    el.mCoupang.href = affiliateUrl("coupang", kw, "https://www.coupang.com/np/search?q=" + encodeURIComponent(kw));
-    tagTrack(el.mCoupang, it, "coupang", "affiliate", ((AFF.coupang || {}).label) || "쿠팡(파트너스)");
+    renderStoreButtons(it);
 
     var chs = it.channels || [];
     el.mChannels.innerHTML = chs.length ? chs.map(function (c) {
